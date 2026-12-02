@@ -12,3 +12,9 @@ html/
 # per-device crawl: holds one switch's addresses and identity
 endpoints.json
 .venv/
+
+# capture output from the research tools
+capture/
+
+# go build output
+/go/netgear-cli
