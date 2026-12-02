@@ -148,7 +148,7 @@ func (d *Driver) await(ctx context.Context, what string, check func() (bool, err
 			return nil
 		}
 		if time.Now().After(deadline) {
-			return fmt.Errorf("plus: %s did not change: the switch accepted the form but kept the old value, which is what it does when another manager is applying a change at the same time (log out other sessions, or wait about five minutes for them to idle out)", what)
+			return fmt.Errorf("plus: %s did not change: the switch accepted the form but kept the old value, which is what it does when another manager is applying a change at the same time (log out other sessions, or wait for them to idle out)", what)
 		}
 		select {
 		case <-ctx.Done():

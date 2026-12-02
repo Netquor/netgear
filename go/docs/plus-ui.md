@@ -76,6 +76,14 @@ destroys the write it is checking and then reports a failure. `Driver.await`
 waits 1.5 s before its first read and then polls every 500 ms, and the whole
 time is budgeted at 10 s. That makes every write take at least 1.5 s.
 
+The window is not a property of the firmware alone. Repeating the run later,
+with the session table already full from abandoned captures, dropped every write
+at every delay, and the next login answered `Maximum sessions reached`. A drop
+that survives the settle window therefore says nothing about the delay: log out
+of every manager, wait for the stale sessions to expire, and try once more
+before suspecting the form. `research/plus-ui/measure-settle.py` reproduces the
+table and prints the port's original value so it can be put back.
+
 ### Field encodings
 
 * `status.cgi`: checkboxes `port1`..`portN` with value `checked`, plus
@@ -118,8 +126,11 @@ erases the port-based configuration, so the driver never does it implicitly.
 The switch serves one manager at a time in the browser sense, but it does not
 reject a second login: both sessions render pages. Two managers applying changes
 at once interfere, and the symptom is the same silent drop as an early
-read-back. When a write does not appear, log out other sessions or wait about
-five minutes for them to idle out.
+read-back. When a write does not appear, log out other sessions or wait for the
+idle ones to expire; the timeout is measured in minutes, and a switch that a
+capture has hit repeatedly stays full longer than one idle session would.
 
 A switch that has leaked sessions answers `Maximum sessions reached, try after
-some time.` instead of the page.
+some time.` instead of the page. A capture tool that dies without logging out
+leaves a slot behind, so there is nothing to do but stop touching the switch and
+let them time out.
