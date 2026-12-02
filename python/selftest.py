@@ -34,16 +34,23 @@ def main():
           all(p["path"].endswith(".html") for p in pages))
     check("every page has a tab", all(p["top"] for p in pages))
 
-    login_html = open(os.path.join(HERE, "_capture", "login.html"),
-                      encoding="latin-1").read()
-    p = gs108t.FormParser()
-    p.feed(login_html)
-    check("login page parses to one form", len(p.forms) == 1)
-    if p.forms:
-        names = p.forms[0].field_names()
-        check("login form targets main_login.html",
-              p.forms[0].action == "/base/main_login.html", p.forms[0].action)
-        check("login form carries pwd", "pwd" in names, ",".join(sorted(names)))
+    login_html = ""
+    login_path = os.path.join(HERE, "_capture", "login.html")
+    if os.path.exists(login_path):
+        login_html = open(login_path, encoding="latin-1").read()
+    else:
+        print("SKIP  login page form: no _capture/login.html")
+        print("      run: mkdir -p _capture && python3 gs108t.py --host <switch> \\")
+        print("             get / --out _capture/login.html")
+    if login_html:
+        p = gs108t.FormParser()
+        p.feed(login_html)
+        check("login page parses to one form", len(p.forms) == 1)
+        if p.forms:
+            names = p.forms[0].field_names()
+            check("login form targets main_login.html",
+                  p.forms[0].action == "/base/main_login.html", p.forms[0].action)
+            check("login form carries pwd", "pwd" in names, ",".join(sorted(names)))
 
     spec = json.load(open(os.path.join(HERE, "openapi.json")))
     check("openapi.json is 3.1", spec.get("openapi") == "3.1.0")

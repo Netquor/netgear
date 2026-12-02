@@ -1,6 +1,12 @@
 package manifest
 
-import "testing"
+import (
+	"context"
+	"io"
+	"net/http"
+	"net/http/httptest"
+	"testing"
+)
 
 func TestBuiltinIsValid(t *testing.T) {
 	m, err := LoadBytes(Builtin())
@@ -90,4 +96,27 @@ func mustManifest(t *testing.T) *Manifest {
 		t.Fatal(err)
 	}
 	return m
+}
+
+func TestFetch(t *testing.T) {
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		if r.URL.Path == "/bad.json" {
+			io.WriteString(w, `{"schema": 1, "models": [`)
+			return
+		}
+		w.Write(Builtin())
+	}))
+	defer srv.Close()
+
+	b, err := Fetch(context.Background(), srv.URL+"/manifest.json", srv.Client())
+	if err != nil {
+		t.Fatalf("Fetch: %v", err)
+	}
+	if _, err := LoadBytes(b); err != nil {
+		t.Fatalf("fetched manifest does not load: %v", err)
+	}
+
+	if _, err := Fetch(context.Background(), srv.URL+"/bad.json", srv.Client()); err == nil {
+		t.Fatal("Fetch accepted a truncated manifest")
+	}
 }

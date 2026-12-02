@@ -360,8 +360,10 @@ func Source(spec, cacheDir string) ([]byte, string, error) {
 	}
 }
 
-// DefaultURL is where this project publishes its manifest. Update uses it
-// when no URL is given.
+// DefaultURL is where this repository publishes its manifest, so a release and
+// this checkout can be compared. The CLI reads the embedded copy (Builtin) and
+// never fetches at run time; Fetch and DefaultURL are for tooling that mirrors
+// the file elsewhere.
 const DefaultURL = "https://raw.githubusercontent.com/Netquor/netgear/main/go/internal/manifest/manifest.json"
 
 // Fetch downloads and validates a manifest. It refuses to replace the cache
