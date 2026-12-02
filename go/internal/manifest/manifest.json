@@ -1,0 +1,461 @@
+{
+  "schema": 1,
+  "version": "2026.11.27",
+  "updated": "2026-11-27",
+  "notes": "One profile per web UI, one model entry per switch. A model is only 'supported' after a driver has been exercised on the hardware; 'compatible' means the same UI and page set, untested. Models marked 'planned' document hardware we intend to cover. The Plus family (GS108Ev3, GS108PEv3, GS305E and relatives) is deliberately absent: it has no page-set profile to record, because one driver serves every model and the port count comes from the device. Use the plus command group for those.",
+  "profiles": {
+    "prosafe-5.4": {
+      "driver": "prosafe",
+      "notes": "Classic ProSAFE frameset UI, firmware 5.4.x. Verified on a GS108Tv2 running 5.4.2.30: login answers 200 with a SID cookie, form writes need submt=16.",
+      "login": {
+        "path": "/base/main_login.html",
+        "password_field": "pwd"
+      },
+      "pages": {
+        "system": "/base/system/management/sysInfo.html",
+        "ports": "/base/system/port/port_cfg.html",
+        "ports_rw": "/base/system/port/port_cfg_rw.html",
+        "pvid": "/switching/dot1q/qnp_port_cfg.html",
+        "pvid_rw": "/switching/dot1q/qnp_port_cfg_rw.html",
+        "vlans": "/switching/dot1q/vlan_cfg.html",
+        "vlans_rw": "/switching/dot1q/vlan_cfg_rw.html",
+        "membership": "/switching/dot1q/vlan_port_cfg.html",
+        "membership_rw": "/switching/dot1q/vlan_port_cfg_rw.html",
+        "stats": "/base/system/stats/statsport_summ.html",
+        "save": "/base/system/save_changes.html"
+      },
+      "apply": {
+        "field": "submt",
+        "value": "16"
+      },
+      "selection": {
+        "field": "selectedPorts",
+        "count": "multiple_ports",
+        "sep": ";",
+        "trail": ";"
+      },
+      "membership": {
+        "field": "hiddenMem",
+        "tagged": "1",
+        "untagged": "2",
+        "none": "0",
+        "tagged_field": "hiddenTagged",
+        "untagged_field": "hiddenUnTagged"
+      }
+    },
+    "prosafe-6.3": {
+      "driver": "prosafe-grid",
+      "notes": "Classic ProSAFE frameset UI, firmware 6.3.x (GS716Tv3, GS724Tv4, GS748Tv5). Login and pages verified on a GS716Tv3 running 6.3.1.19, but the write forms use the generic grid encoder (v_<row>_<col>, gecb* checkboxes, POST /<page>.html/a0) instead of named fields, so the driver is not written yet.",
+      "login": {
+        "path": "/base/cheetah_login.html",
+        "password_field": "pwd"
+      },
+      "pages": {
+        "system": "/base/system/management/sysInfo.html",
+        "ports": "/portsConfiguration.html",
+        "vlans": "/vlanConfiguration.html",
+        "membership": "/switching/dot1q/vlan_port_cfg.html",
+        "pvid": "/portPvidConfiguration.html",
+        "stats": "/portStatistics.html",
+        "save": "/saveConfig.html"
+      },
+      "apply": {
+        "field": "submit_flag",
+        "value": "1"
+      },
+      "selection": {
+        "field": "selectedPorts",
+        "count": "multiple_ports",
+        "sep": ";",
+        "trail": ";"
+      },
+      "membership": {
+        "field": "hiddenMem",
+        "tagged": "1",
+        "untagged": "2",
+        "none": "0"
+      }
+    }
+  },
+  "models": [
+    {
+      "id": "gs108tv2",
+      "name": "GS108Tv2",
+      "aliases": [
+        "GS108T v2"
+      ],
+      "profile": "prosafe-5.4",
+      "ui_family": "prosafe-5.4",
+      "ports": 8,
+      "poe_ports": 0,
+      "sfp": 0,
+      "status": "supported",
+      "verified": true,
+      "firmware": [
+        "5.4.2.30"
+      ],
+      "capabilities": [
+        "system.info",
+        "ports.show",
+        "pvid.show",
+        "pvid.set",
+        "vlan.show",
+        "vlan.membership",
+        "save"
+      ],
+      "limits": {
+        "vlans": 64
+      },
+      "match": {
+        "sys_objectid": [
+          "1.3.6.1.4.1.4526.100.4.18"
+        ]
+      },
+      "snmp": {
+        "versions": [
+          "v1",
+          "v2c",
+          "v3"
+        ],
+        "sys_objectid": [
+          "1.3.6.1.4.1.4526.100.4.18"
+        ]
+      },
+      "notes": "8-port fanless smart switch. Port 1 can be powered by PoE (PD), so it has no PoE budget of its own.",
+      "sources": [
+        "https://www.netgear.com/support/product/gs108tv2"
+      ]
+    },
+    {
+      "id": "gs110tpv2",
+      "name": "GS110TPv2",
+      "aliases": [
+        "GS110TP v2"
+      ],
+      "profile": "prosafe-5.4",
+      "ui_family": "prosafe-5.4",
+      "ports": 10,
+      "poe_ports": 8,
+      "sfp": 2,
+      "poe_budget_w": 46,
+      "status": "compatible",
+      "verified": false,
+      "firmware": [
+        "5.4.2.18",
+        "5.4.2.36"
+      ],
+      "capabilities": [
+        "system.info",
+        "ports.show",
+        "poe.show",
+        "pvid.show",
+        "pvid.set",
+        "vlan.show",
+        "vlan.membership",
+        "save"
+      ],
+      "limits": {
+        "vlans": 64
+      },
+      "match": {
+        "sys_objectid": [
+          "1.3.6.1.4.1.4526.100.4.19"
+        ]
+      },
+      "snmp": {
+        "versions": [
+          "v1",
+          "v2c",
+          "v3"
+        ],
+        "sys_objectid": [
+          "1.3.6.1.4.1.4526.100.4.19"
+        ]
+      },
+      "notes": "Same firmware family and page set as the GS108Tv2, with 8 802.3af PoE ports and 2 SFP uplinks. PoE status read on 5.4.2.18; PVID and VLAN writes are only hardware-proven on the GS108Tv2.",
+      "sources": [
+        "https://www.downloads.netgear.com/files/GDC/datasheet/en/GS110TP.pdf"
+      ]
+    },
+    {
+      "id": "gs716tv3",
+      "name": "GS716Tv3",
+      "profile": "prosafe-6.3",
+      "ui_family": "prosafe-6.3",
+      "ports": 16,
+      "poe_ports": 0,
+      "sfp": 2,
+      "status": "planned",
+      "verified": false,
+      "firmware": [
+        "6.3.1.19",
+        "6.3.1.47"
+      ],
+      "capabilities": [],
+      "match": {
+        "sys_objectid": [
+          "1.3.6.1.4.1.4526.100.4.31"
+        ]
+      },
+      "snmp": {
+        "versions": [
+          "v1",
+          "v2c",
+          "v3"
+        ],
+        "sys_objectid": [
+          "1.3.6.1.4.1.4526.100.4.31"
+        ]
+      },
+      "notes": "Login (POST /base/cheetah_login.html) and page set verified on 6.3.1.19. Writes use the grid form encoder; driver pending.",
+      "sources": [
+        "https://kb.netgear.com/000065818"
+      ]
+    },
+    {
+      "id": "gs724tv4",
+      "name": "GS724Tv4",
+      "profile": "prosafe-6.3",
+      "ui_family": "prosafe-6.3",
+      "ports": 24,
+      "poe_ports": 0,
+      "sfp": 2,
+      "status": "planned",
+      "verified": false,
+      "firmware": [
+        "6.3.1.47"
+      ],
+      "capabilities": [],
+      "match": {
+        "sys_objectid": [
+          "1.3.6.1.4.1.4526.100.4.32"
+        ]
+      },
+      "snmp": {
+        "versions": [
+          "v1",
+          "v2c",
+          "v3"
+        ],
+        "sys_objectid": [
+          "1.3.6.1.4.1.4526.100.4.32"
+        ]
+      },
+      "notes": "Fanless 24-port member of the 6.3 UI family.",
+      "sources": [
+        "https://www.downloads.netgear.com/files/GDC/GS724TV4/GS724Tv4-GS748Tv5_DS.pdf"
+      ]
+    },
+    {
+      "id": "gs748tv5",
+      "name": "GS748Tv5",
+      "profile": "prosafe-6.3",
+      "ui_family": "prosafe-6.3",
+      "ports": 48,
+      "poe_ports": 0,
+      "sfp": 2,
+      "status": "planned",
+      "verified": false,
+      "firmware": [
+        "6.3.1.47"
+      ],
+      "capabilities": [],
+      "match": {
+        "sys_objectid": [
+          "1.3.6.1.4.1.4526.100.4.33"
+        ]
+      },
+      "snmp": {
+        "versions": [
+          "v1",
+          "v2c",
+          "v3"
+        ],
+        "sys_objectid": [
+          "1.3.6.1.4.1.4526.100.4.33"
+        ]
+      },
+      "notes": "48 ports plus 2 SFP and 2 combo ports; one fan.",
+      "sources": [
+        "https://www.downloads.netgear.com/files/GDC/GS724TV4/GS724Tv4-GS748Tv5_DS.pdf"
+      ]
+    },
+    {
+      "id": "gs108tv3",
+      "name": "GS108Tv3",
+      "ui_family": "smart-cloud-7.0",
+      "ports": 8,
+      "poe_ports": 0,
+      "sfp": 0,
+      "status": "planned",
+      "verified": false,
+      "capabilities": [],
+      "snmp": {
+        "versions": [
+          "v1",
+          "v2c",
+          "v3"
+        ]
+      },
+      "notes": "Modern Smart Cloud UI, SSH lite CLI, Insight. Different login and XHR API; not compatible with the ProSAFE driver.",
+      "sources": [
+        "https://www.downloads.netgear.com/files/GDC/GS108Tv3/GS108Tv3_GS110TPv3_GS110TPP_UM_EN.pdf"
+      ]
+    },
+    {
+      "id": "gs110tpp",
+      "name": "GS110TPP",
+      "ui_family": "smart-cloud-7.0",
+      "ports": 10,
+      "poe_ports": 8,
+      "sfp": 0,
+      "poe_budget_w": 120,
+      "status": "planned",
+      "verified": false,
+      "capabilities": [],
+      "snmp": {
+        "versions": [
+          "v1",
+          "v2c",
+          "v3"
+        ]
+      },
+      "notes": "10 ports: 8 PoE+ plus 2 copper uplinks, not SFP. Same firmware as GS108Tv3.",
+      "sources": [
+        "https://www.downloads.netgear.com/files/GDC/GS108Tv3/GS108Tv3_GS110TPv3_GS110TPP_UM_EN.pdf"
+      ]
+    },
+    {
+      "id": "gs748tv6",
+      "name": "GS748Tv6",
+      "ui_family": "smart-cloud-7.0",
+      "ports": 48,
+      "poe_ports": 0,
+      "sfp": 2,
+      "status": "planned",
+      "verified": false,
+      "firmware": [
+        "7.0.0.14"
+      ],
+      "capabilities": [],
+      "notes": "Current 48-port Smart Cloud model, 2 SFP plus 2 combo.",
+      "sources": [
+        "https://kb.netgear.com/000068343"
+      ]
+    },
+    {
+      "id": "gs310tp",
+      "name": "GS310TP",
+      "ui_family": "smart-cloud-1.0.5",
+      "ports": 10,
+      "poe_ports": 8,
+      "sfp": 2,
+      "poe_budget_w": 55,
+      "status": "planned",
+      "verified": false,
+      "firmware": [
+        "1.0.5.12"
+      ],
+      "capabilities": [],
+      "snmp": {
+        "versions": [
+          "v1",
+          "v2c"
+        ]
+      },
+      "notes": "S350 firmware train. HTTPS is off by default and there is no HTTP-to-HTTPS redirect, so probe both schemes.",
+      "sources": [
+        "https://kb.netgear.com/000065851"
+      ]
+    },
+    {
+      "id": "gs724tpv2",
+      "name": "GS724TPv2",
+      "ui_family": "smart-cloud-2.0",
+      "ports": 24,
+      "poe_ports": 24,
+      "sfp": 2,
+      "poe_budget_w": 190,
+      "status": "planned",
+      "verified": false,
+      "firmware": [
+        "2.0.8.21"
+      ],
+      "capabilities": [],
+      "notes": "Its own 2.0.x firmware train; login path may differ from both ProSAFE and 7.0.x.",
+      "sources": [
+        "https://www.netgear.com/support/product/gs724tpv2"
+      ]
+    },
+    {
+      "id": "gs752tpp",
+      "name": "GS752TPP",
+      "ui_family": "smart-cloud-6.0.10",
+      "ports": 48,
+      "poe_ports": 48,
+      "sfp": 4,
+      "poe_budget_w": 760,
+      "status": "planned",
+      "verified": false,
+      "firmware": [
+        "6.0.10.26"
+      ],
+      "capabilities": [],
+      "snmp": {
+        "versions": [
+          "v1",
+          "v2c",
+          "v3"
+        ]
+      },
+      "notes": "6.0.10 train. SNMP agent implements standard MIBs but few NETGEAR private OIDs.",
+      "sources": [
+        "https://support.netgear.com/support/product/gs752tpp"
+      ]
+    },
+    {
+      "id": "gs305ep",
+      "name": "GS305EP",
+      "ui_family": "plus",
+      "ports": 5,
+      "poe_ports": 4,
+      "sfp": 0,
+      "poe_budget_w": 63,
+      "status": "planned",
+      "verified": false,
+      "capabilities": [],
+      "notes": "Plus family: web UI only, no SNMP and no CLI. Uses login.cgi with an md5 challenge.",
+      "sources": [
+        "https://github.com/foxey/py-netgear-plus"
+      ]
+    },
+    {
+      "id": "m4300-8x8f",
+      "name": "M4300-8X8F",
+      "aliases": [
+        "XSM4316S"
+      ],
+      "ui_family": "m4300",
+      "ports": 16,
+      "poe_ports": 0,
+      "sfp": 8,
+      "status": "planned",
+      "verified": false,
+      "firmware": [
+        "12.0.19.24"
+      ],
+      "capabilities": [],
+      "snmp": {
+        "versions": [
+          "v1",
+          "v2c",
+          "v3"
+        ]
+      },
+      "notes": "Fully managed. Login is /base/cheetah_login.html with a different auth form; has a real CLI and a REST agent on some firmware.",
+      "sources": [
+        "https://www.netgear.com/support/product/xsm4316s"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,234 @@
+
+<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.0 Transitional//EN">
+<html>
+
+<HEAD>
+  <LINK REL=stylesheet HREF="/base/style.css" TYPE="text/css">
+<META http-equiv="Pragma" content="no-cache">
+<META HTTP-EQUIV="Content-Type" CONTENT="text/html; charset=iso-8859-1"> <!-- Style Sheet link and Meta data     --> 
+  <TITLE>NETGEAR GS108T</TITLE>  <!-- Netgear Page Title		-->
+
+<script  src="/base/js/rollover.js" type="text/javascript">
+</script>
+<script  src="/base/js/browser.js" type="text/javascript">
+</script>
+<script type='text/javascript' language='JavaScript'>
+  function DisplayErrorMsg()
+  //******************************************************************************
+  //* Purpose: Display an input error message.
+  //* Return:  none
+  //******************************************************************************
+  {
+      alert(document.forms[0].err_msg.value);
+  }
+
+  function CheckError()
+  {
+     if (document.forms[0].err_flag.value == 1) {
+        DisplayErrorMsg();
+     }
+  }
+  function screen_refresh()
+  {
+     document.forms[0].submit();
+  }
+</script>
+</head>
+
+<body onload="CheckError()">
+    <FORM method="post" id="portConfig" ACTION="/base/system/port/port_cfg_rw.html">
+  <div class="mainBody mainContainer">
+
+  <INPUT TYPE="hidden" NAME="unit_no" SIZE="16" MAXLENGTH="15" VALUE="1">
+  <INPUT type="hidden" name="java_port" id="java_port" SIZE="16" MAXLENGTH="15" VALUE=""> 
+    <table class="detailsContainer" border=0>
+     
+      <tr>
+        <td class="font15Bold"> Port Configuration </td>
+
+      </tr>
+
+      <tr>
+        <td class="spacerHeight9"></td>
+      </tr>
+
+      <tr>
+        <td>
+          <table class="tableStyle" border=0>
+            <tr>
+              <td colspan="3"><script>tbhdr('Port Configuration','portConfig') </script> </td>
+            </TR>
+
+            <TR><td class="subSectionBodyDot">&nbsp;</td>
+              <td class="spacer100Percent paddingsubSectionBodyWide"><table class="tableStyle" border=0>
+                  <tr><td class="padding4"><table class="tableStyle">
+                    <tr><td class="spacer25Percent"><table class="tableStyle">
+                    <tr><script>createUnitNumbers(1,document.forms[0].unit_no.value);</script><script>createLagNumbers(document.forms[0].unit_no.value);</script><script>createAllNumbers(document.forms[0].unit_no.value);</script></tr>
+                      </table></td>
+                        <td class="spacer40Percent orange10Bold"></td>
+                        <td class="spacer25Percent">&nbsp;</td>
+                        <td class="spacer20Percent"><table class="tableStyle">
+                          
+                            <tr>
+                              <td class="font10Bold spacer15Percent whiteSpace">GO TO INTERFACE</td>
+                              <td>&nbsp;</td>
+                              <td><INPUT type="text" name="inputBox_interface1" class="input" id="inputBox_interface1" onKeyPress="enableImage('igmpTbl')" SIZE="4" VALUE=""></td>
+                              <td>&nbsp;</td>
+                              <td class="spacer10Percent"><a 
+                                  href="javascript:void(0)" 
+				  onClick="goToSrch('igmpTbl','inputBox_interface1');"><img src="/base/images/Go_on.gif" title="Go" width="44" height="20"></a></td>
+                            </tr>
+                          
+                          </table>
+                          <a href="javascript: void(0);"></a></td>
+                        <td class="spacer50Percent">&nbsp;</td>
+                      </tr>
+                    </table></td>
+                  </tr>
+                    <tr>
+                    <td class="spacer100Percent paddingsubSectionBodyWide">
+                    <table  class="tableStyle" id="igmpTbl">
+                        <tr class="white10Bold">
+                          
+                          <td class="messageTableHeader spacer5Percent messageTableHeaderVerticalBorder">&nbsp;</td>
+                          
+                          <td class="messageTableHeaderBorder spacer5Percent  messageTableHeaderVerticalBorder">Port</td>
+                          <td class="messageTableHeaderBorder messageTableHeaderVerticalBorder spacer40Percent">Description</td>
+                          <td class="messageTableHeaderBorder spacer10Percent  messageTableHeaderVerticalBorder" NOWRAP>Port Type</td>
+                          
+                          
+                          <td class="messageTableHeaderBorder spacer5Percent  messageTableHeaderVerticalBorder">Admin Mode</td>
+                          
+                          <td class="messageTableHeaderBorder spacer5Percent  messageTableHeaderVerticalBorder">Port Speed</td>
+                          
+                          <td class="messageTableHeaderBorder spacer5Percent  messageTableHeaderVerticalBorder">Physical Status</td>
+                          <td class="messageTableHeaderBorder spacer5Percent  messageTableHeaderVerticalBorder" nowrap>Link Status</td>
+                          <td class="messageTableHeaderBorder spacer5Percent  messageTableHeaderVerticalBorder">Link Trap</td>
+                          
+                          <td class="messageTableHeaderBorder spacer5Percent  messageTableHeaderVerticalBorder"><table><tr class="white10Bold"><td>Maximum</td></tr><tr class="white10Bold"><td nowrap>Frame Size</td></tr><tr class="white10Bold"><td nowrap>(1518 To 9216)</td></tr></table></td>
+                          
+                          <td class="messageTableHeaderBorder spacer5Percent messageTableHeaderVerticalBorder">MAC Address</td>
+                          <td class="messageTableHeaderBorder spacer5Percent messageTableHeaderVerticalBorder">PortList Bit Offset</td>
+                          <td class="messageTableHeaderBorder spacer5Percent  messageTableHeaderVerticalBorder">ifIndex</td>
+                        </tr>
+
+                     
+                     <TR id="editRow">
+                          <td class="cosTableHeader" align="right"><INPUT name="CBox_1" type="checkbox" align="right" onClick="ChangeAllRowsColor(this);editRow(this,'igmpTbl');enableImage1(this)" ></td>
+                          
+                          <td class="messageTableHeaderBorder white10Bold" id="unique"></td>
+                          <td class="messageTableHeaderBorder spacer40Percent" id="unique"><INPUT name="portDesc" type="text" class="input" SIZE="20" MAXLENGTH="64" VALUE=""></td>
+                          <td class="messageTableHeaderBorder white10Bold" id="unique"></td>
+                          
+                          <!-- admin Mode -->
+                          <td class="messageTableHeaderBorder"><SELECT name="adminMode" class="select" onChange="enableImage()">
+                            <OPTION value="None" >
+                            <OPTION value="Enable" selected="selected" >Enable
+                            <OPTION value="Disable" >Disable
+                           </SELECT></td>
+                           
+                           
+                          <td class="messageTableHeaderBorder"><SELECT name="physicalMode" class="select" onChange="enableImage()">
+                              <OPTION value="None" selected="selected" >
+                              <OPTION value="Auto" >Auto
+                              <OPTION value="MbpsHalfDuplex10" >10 Mbps Half Duplex
+                              <OPTION value="MbpsFullDuplex10" >10 Mbps Full Duplex
+                              <OPTION value="MbpsHalfDuplex100" >100 Mbps Half Duplex
+                              <OPTION value="MbpsFullDuplex100" >100 Mbps Full Duplex
+                          
+                          
+                          </SELECT></td>
+                          <td class="messageTableHeaderBorder white10Bold" id="unique"></td>
+                          <td class="messageTableHeaderBorder white10Bold" id="unique"></td>
+                          <td class="messageTableHeaderBorder"><SELECT name="linkTrap" class="select" onChange="enableImage()">
+                              <OPTION value="None" >
+                              <OPTION value="Enable" selected="selected" >Enable
+                              <OPTION value="Disable" >Disable
+                          </SELECT></td>
+                          
+                          <td class="messageTableHeaderBorder"><INPUT name="frameSize" class="input" onKeyPress="checkNumKey(event);enableImage()" SIZE="5" MAXLENGTH="4" VALUE=""></td>
+                          
+                          <td class="messageTableHeaderBorder white10Bold" id="unique"></td>
+                          <td class="messageTableHeaderBorder white10Bold" id="unique"></td>
+                          <td class="messageTableHeaderBorder white10Bold" id="unique"></td>
+                     </TR>
+                     
+
+               
+          <TR class="font10"><td class="cosMessageTableWhite messageTableHeaderVerticalBorder"><input type="checkbox" name="CBox_1" value="checkbox" onClick="ChangeRowColor1(this);editRow(this,'igmpTbl');enableImage1(this,'igmpTbl')"/></td><TD CLASS="messageTableWhiteBorder messageTableHeaderVerticalBorder font10" >g1</TD><TD CLASS="messageTableWhiteBorder messageTableHeaderVerticalBorder font10" ></TD><TD CLASS="messageTableWhiteBorder messageTableHeaderVerticalBorder font10"  nowrap> </TD><TD CLASS="messageTableWhiteBorder messageTableHeaderVerticalBorder font10" >Enable</TD><TD CLASS="messageTableWhiteBorder messageTableHeaderVerticalBorder font10"  nowrap>Auto</TD><TD CLASS="messageTableWhiteBorder messageTableHeaderVerticalBorder font10"  nowrap>1000 Mbps Full Duplex</TD><TD CLASS="messageTableWhiteBorder messageTableHeaderVerticalBorder font10"  nowrap>Link Up</TD><TD CLASS="messageTableWhiteBorder messageTableHeaderVerticalBorder font10" >Enable</TD><TD CLASS="messageTableWhiteBorder messageTableHeaderVerticalBorder font10" >1518</TD><TD CLASS="messageTableWhiteBorder messageTableHeaderVerticalBorder font10" >8C:3B:AD:00:00:01 </TD><TD CLASS="messageTableWhiteBorder messageTableHeaderVerticalBorder font10" >1</TD><TD CLASS="messageTableWhiteBorder messageTableHeaderVerticalBorder font10" >1</TD></tr>
+           
+          <TR class="font10"><td class="cosMessageTableGrey messageTableHeaderVerticalBorder"><input type="checkbox" name="CBox_1" value="checkbox" onClick="ChangeRowColor1(this);editRow(this,'igmpTbl');enableImage1(this,'igmpTbl')"/></td><TD CLASS="messageTableGreyBorder messageTableHeaderVerticalBorder font10" >g2</TD><TD CLASS="messageTableGreyBorder messageTableHeaderVerticalBorder font10" ></TD><TD CLASS="messageTableGreyBorder messageTableHeaderVerticalBorder font10"  nowrap> </TD><TD CLASS="messageTableGreyBorder messageTableHeaderVerticalBorder font10" >Enable</TD><TD CLASS="messageTableGreyBorder messageTableHeaderVerticalBorder font10"  nowrap>Auto</TD><TD CLASS="messageTableGreyBorder messageTableHeaderVerticalBorder font10"  nowrap>1000 Mbps Full Duplex</TD><TD CLASS="messageTableGreyBorder messageTableHeaderVerticalBorder font10"  nowrap>Link Up</TD><TD CLASS="messageTableGreyBorder messageTableHeaderVerticalBorder font10" >Enable</TD><TD CLASS="messageTableGreyBorder messageTableHeaderVerticalBorder font10" >1518</TD><TD CLASS="messageTableGreyBorder messageTableHeaderVerticalBorder font10" >8C:3B:AD:00:00:01 </TD><TD CLASS="messageTableGreyBorder messageTableHeaderVerticalBorder font10" >2</TD><TD CLASS="messageTableGreyBorder messageTableHeaderVerticalBorder font10" >2</TD></tr>
+           
+          <TR class="font10"><td class="cosMessageTableWhite messageTableHeaderVerticalBorder"><input type="checkbox" name="CBox_1" value="checkbox" onClick="ChangeRowColor1(this);editRow(this,'igmpTbl');enableImage1(this,'igmpTbl')"/></td><TD CLASS="messageTableWhiteBorder messageTableHeaderVerticalBorder font10" >g3</TD><TD CLASS="messageTableWhiteBorder messageTableHeaderVerticalBorder font10" ></TD><TD CLASS="messageTableWhiteBorder messageTableHeaderVerticalBorder font10"  nowrap> </TD><TD CLASS="messageTableWhiteBorder messageTableHeaderVerticalBorder font10" >Enable</TD><TD CLASS="messageTableWhiteBorder messageTableHeaderVerticalBorder font10"  nowrap>Auto</TD><TD CLASS="messageTableWhiteBorder messageTableHeaderVerticalBorder font10"  nowrap>100 Mbps Full Duplex</TD><TD CLASS="messageTableWhiteBorder messageTableHeaderVerticalBorder font10"  nowrap>Link Up</TD><TD CLASS="messageTableWhiteBorder messageTableHeaderVerticalBorder font10" >Enable</TD><TD CLASS="messageTableWhiteBorder messageTableHeaderVerticalBorder font10" >1518</TD><TD CLASS="messageTableWhiteBorder messageTableHeaderVerticalBorder font10" >8C:3B:AD:00:00:01 </TD><TD CLASS="messageTableWhiteBorder messageTableHeaderVerticalBorder font10" >3</TD><TD CLASS="messageTableWhiteBorder messageTableHeaderVerticalBorder font10" >3</TD></tr>
+           
+          <TR class="font10"><td class="cosMessageTableGrey messageTableHeaderVerticalBorder"><input type="checkbox" name="CBox_1" value="checkbox" onClick="ChangeRowColor1(this);editRow(this,'igmpTbl');enableImage1(this,'igmpTbl')"/></td><TD CLASS="messageTableGreyBorder messageTableHeaderVerticalBorder font10" >g4</TD><TD CLASS="messageTableGreyBorder messageTableHeaderVerticalBorder font10" ></TD><TD CLASS="messageTableGreyBorder messageTableHeaderVerticalBorder font10"  nowrap> </TD><TD CLASS="messageTableGreyBorder messageTableHeaderVerticalBorder font10" >Enable</TD><TD CLASS="messageTableGreyBorder messageTableHeaderVerticalBorder font10"  nowrap>Auto</TD><TD CLASS="messageTableGreyBorder messageTableHeaderVerticalBorder font10"  nowrap> </TD><TD CLASS="messageTableGreyBorder messageTableHeaderVerticalBorder font10"  nowrap>Link Down</TD><TD CLASS="messageTableGreyBorder messageTableHeaderVerticalBorder font10" >Enable</TD><TD CLASS="messageTableGreyBorder messageTableHeaderVerticalBorder font10" >1518</TD><TD CLASS="messageTableGreyBorder messageTableHeaderVerticalBorder font10" >8C:3B:AD:00:00:01 </TD><TD CLASS="messageTableGreyBorder messageTableHeaderVerticalBorder font10" >4</TD><TD CLASS="messageTableGreyBorder messageTableHeaderVerticalBorder font10" >4</TD></tr>
+           
+          <TR class="font10"><td class="cosMessageTableWhite messageTableHeaderVerticalBorder"><input type="checkbox" name="CBox_1" value="checkbox" onClick="ChangeRowColor1(this);editRow(this,'igmpTbl');enableImage1(this,'igmpTbl')"/></td><TD CLASS="messageTableWhiteBorder messageTableHeaderVerticalBorder font10" >g5</TD><TD CLASS="messageTableWhiteBorder messageTableHeaderVerticalBorder font10" ></TD><TD CLASS="messageTableWhiteBorder messageTableHeaderVerticalBorder font10"  nowrap> </TD><TD CLASS="messageTableWhiteBorder messageTableHeaderVerticalBorder font10" >Enable</TD><TD CLASS="messageTableWhiteBorder messageTableHeaderVerticalBorder font10"  nowrap>Auto</TD><TD CLASS="messageTableWhiteBorder messageTableHeaderVerticalBorder font10"  nowrap>100 Mbps Full Duplex</TD><TD CLASS="messageTableWhiteBorder messageTableHeaderVerticalBorder font10"  nowrap>Link Up</TD><TD CLASS="messageTableWhiteBorder messageTableHeaderVerticalBorder font10" >Enable</TD><TD CLASS="messageTableWhiteBorder messageTableHeaderVerticalBorder font10" >1518</TD><TD CLASS="messageTableWhiteBorder messageTableHeaderVerticalBorder font10" >8C:3B:AD:00:00:01 </TD><TD CLASS="messageTableWhiteBorder messageTableHeaderVerticalBorder font10" >5</TD><TD CLASS="messageTableWhiteBorder messageTableHeaderVerticalBorder font10" >5</TD></tr>
+           
+          <TR class="font10"><td class="cosMessageTableGrey messageTableHeaderVerticalBorder"><input type="checkbox" name="CBox_1" value="checkbox" onClick="ChangeRowColor1(this);editRow(this,'igmpTbl');enableImage1(this,'igmpTbl')"/></td><TD CLASS="messageTableGreyBorder messageTableHeaderVerticalBorder font10" >g6</TD><TD CLASS="messageTableGreyBorder messageTableHeaderVerticalBorder font10" ></TD><TD CLASS="messageTableGreyBorder messageTableHeaderVerticalBorder font10"  nowrap> </TD><TD CLASS="messageTableGreyBorder messageTableHeaderVerticalBorder font10" >Enable</TD><TD CLASS="messageTableGreyBorder messageTableHeaderVerticalBorder font10"  nowrap>Auto</TD><TD CLASS="messageTableGreyBorder messageTableHeaderVerticalBorder font10"  nowrap>100 Mbps Full Duplex</TD><TD CLASS="messageTableGreyBorder messageTableHeaderVerticalBorder font10"  nowrap>Link Up</TD><TD CLASS="messageTableGreyBorder messageTableHeaderVerticalBorder font10" >Enable</TD><TD CLASS="messageTableGreyBorder messageTableHeaderVerticalBorder font10" >1518</TD><TD CLASS="messageTableGreyBorder messageTableHeaderVerticalBorder font10" >8C:3B:AD:00:00:01 </TD><TD CLASS="messageTableGreyBorder messageTableHeaderVerticalBorder font10" >6</TD><TD CLASS="messageTableGreyBorder messageTableHeaderVerticalBorder font10" >6</TD></tr>
+           
+          <TR class="font10"><td class="cosMessageTableWhite messageTableHeaderVerticalBorder"><input type="checkbox" name="CBox_1" value="checkbox" onClick="ChangeRowColor1(this);editRow(this,'igmpTbl');enableImage1(this,'igmpTbl')"/></td><TD CLASS="messageTableWhiteBorder messageTableHeaderVerticalBorder font10" >g7</TD><TD CLASS="messageTableWhiteBorder messageTableHeaderVerticalBorder font10" ></TD><TD CLASS="messageTableWhiteBorder messageTableHeaderVerticalBorder font10"  nowrap> </TD><TD CLASS="messageTableWhiteBorder messageTableHeaderVerticalBorder font10" >Enable</TD><TD CLASS="messageTableWhiteBorder messageTableHeaderVerticalBorder font10"  nowrap>Auto</TD><TD CLASS="messageTableWhiteBorder messageTableHeaderVerticalBorder font10"  nowrap>100 Mbps Full Duplex</TD><TD CLASS="messageTableWhiteBorder messageTableHeaderVerticalBorder font10"  nowrap>Link Up</TD><TD CLASS="messageTableWhiteBorder messageTableHeaderVerticalBorder font10" >Enable</TD><TD CLASS="messageTableWhiteBorder messageTableHeaderVerticalBorder font10" >1518</TD><TD CLASS="messageTableWhiteBorder messageTableHeaderVerticalBorder font10" >8C:3B:AD:00:00:01 </TD><TD CLASS="messageTableWhiteBorder messageTableHeaderVerticalBorder font10" >7</TD><TD CLASS="messageTableWhiteBorder messageTableHeaderVerticalBorder font10" >7</TD></tr>
+           
+          <TR class="font10"><td class="cosMessageTableGrey messageTableHeaderVerticalBorder"><input type="checkbox" name="CBox_1" value="checkbox" onClick="ChangeRowColor1(this);editRow(this,'igmpTbl');enableImage1(this,'igmpTbl')"/></td><TD CLASS="messageTableGreyBorder messageTableHeaderVerticalBorder font10" >g8</TD><TD CLASS="messageTableGreyBorder messageTableHeaderVerticalBorder font10" ></TD><TD CLASS="messageTableGreyBorder messageTableHeaderVerticalBorder font10"  nowrap> </TD><TD CLASS="messageTableGreyBorder messageTableHeaderVerticalBorder font10" >Enable</TD><TD CLASS="messageTableGreyBorder messageTableHeaderVerticalBorder font10"  nowrap>Auto</TD><TD CLASS="messageTableGreyBorder messageTableHeaderVerticalBorder font10"  nowrap> </TD><TD CLASS="messageTableGreyBorder messageTableHeaderVerticalBorder font10"  nowrap>Link Down</TD><TD CLASS="messageTableGreyBorder messageTableHeaderVerticalBorder font10" >Enable</TD><TD CLASS="messageTableGreyBorder messageTableHeaderVerticalBorder font10" >1518</TD><TD CLASS="messageTableGreyBorder messageTableHeaderVerticalBorder font10" >8C:3B:AD:00:00:01 </TD><TD CLASS="messageTableGreyBorder messageTableHeaderVerticalBorder font10" >8</TD><TD CLASS="messageTableGreyBorder messageTableHeaderVerticalBorder font10" >8</TD></tr>
+           
+                      </table></td>
+                  </tr>
+                    <TR><td class="padding4"><table class="tableStyle">
+                  <tr><td class="spacer25Percent"><table class="tableStyle">
+                    <tr><script>createUnitNumbers(1,document.forms[0].unit_no.value);</script><script>createLagNumbers(document.forms[0].unit_no.value);</script><script>createAllNumbers(document.forms[0].unit_no.value);</script></tr>
+                      </table></td>
+                        <td class="spacer40Percent orange10Bold"></td>
+                        <td class="spacer25Percent">&nbsp;</td>
+                        <td class="spacer20Percent"><table class="tableStyle">
+                          
+                            <tr>
+                              <td class="font10Bold spacer15Percent whiteSpace">GO TO INTERFACE</td>
+                              <td>&nbsp;</td>
+                              <td><INPUT type="text" name="inputBox_interface2" class="input" id="inputBox_interface2" onKeyPress="enableImage('igmpTbl')" SIZE="4" VALUE=""></td>
+                              <td>&nbsp;</td>
+			      <td class="spacer10Percent"><a href="javascript:void(0)" onClick="goToSrch('igmpTbl','inputBox_interface2');"><img src="/base/images/Go_on.gif" title="Go" width="44" height="20"/></a></td>
+                            </tr>
+                          
+                          </table>
+                          <a href="javascript: void(0);"></a></td>
+                        <td class="spacer50Percent">&nbsp;</td>
+                      </tr>
+                    </table></td>
+                  </tr>
+                 </table>
+                </td>
+              <td class="subSectionBodyDotRight">&nbsp;</td>
+            </tr>
+            <tr>
+              <td colspan="3" class="subSectionBottom">&nbsp;</td>
+            </tr>
+        </table></td>
+      </tr>
+    </table>
+  </div>
+
+
+<script>
+var str=CreateButtons('image','Cancel','onIpInterfaceCancel(\'igmpTbl\')','btn_Cancel');
+str+=CreateButtons('image','Apply','submitMultipleConf(\'igmpTbl\')','btn_Apply')
+PaintButtons(str);
+enableJavaPort('igmpTbl','java_port');</script>
+
+<TR>
+  <TD COLSPAN="2">
+  
+  <INPUT TYPE="hidden" id="submt" NAME="submt" SIZE="16" MAXLENGTH="15" VALUE="">
+  <INPUT TYPE="hidden" id="cncel" NAME="cncel" SIZE="16" MAXLENGTH="15" VALUE="">
+  
+  <INPUT TYPE="hidden" NAME="err_flag" SIZE="16" MAXLENGTH="15" VALUE="0">
+  <INPUT TYPE="hidden" NAME="err_msg" SIZE="80" MAXLENGTH="79" VALUE="">
+  <INPUT type="hidden" name="selectedPorts" id="selectedPorts" SIZE="2700" MAXLENGTH="2699" VALUE="">
+  <INPUT TYPE="hidden" NAME="multiple_ports" SIZE="4" MAXLENGTH="3" VALUE="0">
+  </TD>
+</TR>
+
+</FORM>
+</BODY>
+</HTML>
+ 
+

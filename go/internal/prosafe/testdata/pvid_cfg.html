@@ -1,0 +1,291 @@
+
+
+<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.0 Transitional//EN">
+<html>
+
+<HEAD>
+   <LINK REL=stylesheet HREF="/base/style.css" TYPE="text/css">
+<META http-equiv="Pragma" content="no-cache">
+<META HTTP-EQUIV="Content-Type" CONTENT="text/html; charset=iso-8859-1"> <!-- Style Sheet link and Meta data     -->
+   <TITLE>NETGEAR GS108T</TITLE>	<!-- Netgear Page Title		-->
+
+<script  src="/base/js/rollover.js" type="text/javascript"></script>
+<script type='text/javascript' language='JavaScript'>
+function DisplayErrorMsg()
+//******************************************************************************
+//* Purpose: Display an input error message.
+//* Return:  none
+//******************************************************************************
+{
+    alert(document.forms[0].err_msg.value);
+}
+
+function CheckError()
+{
+   if (document.forms[0].err_flag.value == 1) {
+      DisplayErrorMsg();
+   }
+}
+</script>
+
+</head>
+
+<body onload="CheckError()">
+
+<FORM method="post" ACTION="/switching/dot1q/qnp_port_cfg_rw.html">
+
+<div class="mainBody mainContainer">
+
+<INPUT TYPE="hidden" NAME="unit_no" SIZE="16" MAXLENGTH="15" VALUE="1">
+<INPUT TYPE="hidden" NAME="multiple_ports" SIZE="4" MAXLENGTH="3" VALUE="0">
+<INPUT type="hidden" name="java_port" id="java_port" SIZE="16" MAXLENGTH="15" VALUE=""> 
+
+<table class="detailsContainer" border=0>
+      <tr>
+        <td class="font15Bold">Port PVID Configuration</td>
+      </tr>
+      <tr>
+        <td class="spacerHeight9"></td>
+      </tr>
+      <tr class="detailsContainer">
+        <td><table class="tableStyle" border=0>
+            <tr>
+              <td colspan="3"><script>tbhdr('PVID Configuration','portPVIDConfiguration')</script></td>
+            </tr>
+            <tr>
+              <td class="subSectionBodyDot">&nbsp;</td>
+              <td class="spacer100Percent paddingsubSectionBodyWide"><table class="tableStyle" border=0>
+                  <tr>
+                    <td class="padding4"><table class="tableStyle">
+                        <tr>
+                          <td class="spacer50Percent"><table class="tableStyle">
+                              <tr>
+				<script>createUnitNumbers(1,document.forms[0].unit_no.value);</script><script>createLagNumbers(document.forms[0].unit_no.value);</script><script>createAllNumbers(document.forms[0].unit_no.value);</script>	<!--- Showing unit numbers -->
+                              </tr>
+                          </table></td>
+			  <td class="spacer40Percent orange10Bold"></td>
+                        <td class="spacer25Percent">&nbsp;</td>			   
+			<td class="spacer20Percent"><table class="tableStyle">
+
+                              <tr>
+			      <td class="font10Bold spacer15Percent whiteSpace">GO TO INTERFACE</td>
+                                <td>&nbsp;</td>
+                                <td><INPUT type="text" name="inputBox_interface1" class="input" id="inputBox_interface1" onKeyPress="enableImage('igmpTbl')" SIZE="4" VALUE=""></td>
+                                <td>&nbsp;</td>
+				<td class="spacer10Percent"><a href="javascript:void(0)" onClick="goToSrch('igmpTbl','inputBox_interface1')"><img src="/base/images/Go_on.gif" title="Go" width="44" height="20"/></a></td>
+                              </tr>
+
+                            </table>
+                          <a href="javascript:void(0);"></a></td>
+                          <td class="spacer50Percent">&nbsp;</td>
+                        </tr>
+                    </table></td>
+                  </tr>
+                  <tr>
+                    <td class="spacer100Percent paddingsubSectionBodyWide"><table class="tableStyle"  id='igmpTbl'>
+                        <tr class="white10Bold"> 
+
+                          <td class="messageTableHeader messageTableHeaderVerticalBorder spacer5Percent">&nbsp;</td>
+
+                          <td class="messageTableHeaderBorder messageTableHeaderVerticalBorder spacer10Percent">Interface</td>
+						  <td class="messageTableHeaderBorder messageTableHeaderVerticalBorder spacer10Percent">PVID Configured  (1 to 4093)</td>
+						  <td class="messageTableHeaderBorder messageTableHeaderVerticalBorder spacer10Percent">Current PVID</td>
+						  <td class="messageTableHeaderBorder messageTableHeaderVerticalBorder spacer10Percent">Acceptable Frame Types</td>
+                          <td class="messageTableHeaderBorder messageTableHeaderVerticalBorder spacer10Percent">Ingress Filtering</td>
+
+                          <td class="messageTableHeaderBorder messageTableHeaderVerticalBorder spacer10Percent">Port Priority  (0 to 7)</td>
+
+                        </tr>
+
+                        <tr id="editRow">
+						  <td class="cosTableHeader"><INPUT name="CBox_1" type="checkbox" onClick="ChangeAllRowsColor(this);editRow(this,'igmpTbl');enableImage1(this,'igmpTbl')" ></td>
+						  <td class="messageTableHeaderBorder" id="unique"><INPUT name="phys_port" type="text" class="inputDisabled" readonly disabled SIZE="8" VALUE=""></td>
+						  <td class="messageTableHeaderBorder"><INPUT type="text" class="input" name="pvid" onChange="enableImage('igmpTbl')" SIZE="5" MAXLENGTH="4" VALUE=""></td>
+                          <td class="messageTableHeaderBorder white10Bold" id="unique"></td>
+                          <td class="messageTableHeaderBorder"><SELECT name="ftype" class="select" onChange="enableImage('igmpTbl')">
+                              <OPTION value="Blank" selected="selected" >
+							  <OPTION value="all" >Admit All<!-- Admit ALL -->
+							  <OPTION value="vlan" >VLAN Only<!-- VLAN Only -->
+                          </SELECT></td>
+                          <td class="messageTableHeaderBorder"><SELECT name="filter" class="select" onChange="enableImage('igmpTbl')">
+							  <OPTION value="Blank" selected="selected" >
+							  <OPTION value="Disable" >Disable</option><!-- Disable -->
+							  <OPTION value="Enable" >Enable</option><!-- Enable -->
+                          </SELECT></td>
+
+						  <td class="messageTableHeaderBorder"><INPUT type="text" class="input" name="priority" onKeyPress="checkNumKey(event);enableImage('igmpTbl')" SIZE="2" MAXLENGTH="1" VALUE=""></td>
+
+                        </tr>
+
+
+<!-- appinfo.data[1] will be 11 for ALL units, 10 for routing Vlans and 9 for LAGS -->
+
+   
+   
+<tr class="font10">
+ <td class="cosMessageTableWhite messageTableHeaderVerticalBorder"><input type="checkbox" name="CBox_1" value="checkbox" onClick="ChangeRowColor1(this);editRow(this,'igmpTbl');enableImage1(this,'igmpTbl')"/></td>
+ <td class="messageTableWhiteBorder messageTableHeaderVerticalBorder">g1</td>
+ <td class="messageTableWhiteBorder messageTableHeaderVerticalBorder">1</td>
+ <td class="messageTableWhiteBorder messageTableHeaderVerticalBorder">1</td>
+ <td class="messageTableWhiteBorder messageTableHeaderVerticalBorder">Admit All</td>
+ <td class="messageTableWhiteBorder messageTableHeaderVerticalBorder">Disable</td>
+ <td class="messageTableWhiteBorder messageTableHeaderVerticalBorder">0</td>
+ </tr>
+
+  
+
+   
+   
+<tr class="font10">
+ <td class="cosMessageTableGrey messageTableHeaderVerticalBorder"><input type="checkbox" name="CBox_1" value="checkbox" onClick="ChangeRowColor1(this);editRow(this,'igmpTbl');enableImage1(this,'igmpTbl')"/></td>
+ <td class="messageTableGreyBorder messageTableHeaderVerticalBorder">g2</td>
+ <td class="messageTableGreyBorder messageTableHeaderVerticalBorder">1</td>
+ <td class="messageTableGreyBorder messageTableHeaderVerticalBorder">1</td>
+ <td class="messageTableGreyBorder messageTableHeaderVerticalBorder">Admit All</td>
+ <td class="messageTableGreyBorder messageTableHeaderVerticalBorder">Disable</td>
+ <td class="messageTableGreyBorder messageTableHeaderVerticalBorder">0</td>
+ </tr>
+
+  
+
+   
+   
+<tr class="font10">
+ <td class="cosMessageTableWhite messageTableHeaderVerticalBorder"><input type="checkbox" name="CBox_1" value="checkbox" onClick="ChangeRowColor1(this);editRow(this,'igmpTbl');enableImage1(this,'igmpTbl')"/></td>
+ <td class="messageTableWhiteBorder messageTableHeaderVerticalBorder">g3</td>
+ <td class="messageTableWhiteBorder messageTableHeaderVerticalBorder">1</td>
+ <td class="messageTableWhiteBorder messageTableHeaderVerticalBorder">1</td>
+ <td class="messageTableWhiteBorder messageTableHeaderVerticalBorder">Admit All</td>
+ <td class="messageTableWhiteBorder messageTableHeaderVerticalBorder">Disable</td>
+ <td class="messageTableWhiteBorder messageTableHeaderVerticalBorder">0</td>
+ </tr>
+
+  
+
+   
+   
+<tr class="font10">
+ <td class="cosMessageTableGrey messageTableHeaderVerticalBorder"><input type="checkbox" name="CBox_1" value="checkbox" onClick="ChangeRowColor1(this);editRow(this,'igmpTbl');enableImage1(this,'igmpTbl')"/></td>
+ <td class="messageTableGreyBorder messageTableHeaderVerticalBorder">g4</td>
+ <td class="messageTableGreyBorder messageTableHeaderVerticalBorder">1</td>
+ <td class="messageTableGreyBorder messageTableHeaderVerticalBorder">1</td>
+ <td class="messageTableGreyBorder messageTableHeaderVerticalBorder">Admit All</td>
+ <td class="messageTableGreyBorder messageTableHeaderVerticalBorder">Disable</td>
+ <td class="messageTableGreyBorder messageTableHeaderVerticalBorder">0</td>
+ </tr>
+
+  
+
+   
+   
+<tr class="font10">
+ <td class="cosMessageTableWhite messageTableHeaderVerticalBorder"><input type="checkbox" name="CBox_1" value="checkbox" onClick="ChangeRowColor1(this);editRow(this,'igmpTbl');enableImage1(this,'igmpTbl')"/></td>
+ <td class="messageTableWhiteBorder messageTableHeaderVerticalBorder">g5</td>
+ <td class="messageTableWhiteBorder messageTableHeaderVerticalBorder">1</td>
+ <td class="messageTableWhiteBorder messageTableHeaderVerticalBorder">1</td>
+ <td class="messageTableWhiteBorder messageTableHeaderVerticalBorder">Admit All</td>
+ <td class="messageTableWhiteBorder messageTableHeaderVerticalBorder">Disable</td>
+ <td class="messageTableWhiteBorder messageTableHeaderVerticalBorder">0</td>
+ </tr>
+
+  
+
+   
+   
+<tr class="font10">
+ <td class="cosMessageTableGrey messageTableHeaderVerticalBorder"><input type="checkbox" name="CBox_1" value="checkbox" onClick="ChangeRowColor1(this);editRow(this,'igmpTbl');enableImage1(this,'igmpTbl')"/></td>
+ <td class="messageTableGreyBorder messageTableHeaderVerticalBorder">g6</td>
+ <td class="messageTableGreyBorder messageTableHeaderVerticalBorder">1</td>
+ <td class="messageTableGreyBorder messageTableHeaderVerticalBorder">1</td>
+ <td class="messageTableGreyBorder messageTableHeaderVerticalBorder">Admit All</td>
+ <td class="messageTableGreyBorder messageTableHeaderVerticalBorder">Disable</td>
+ <td class="messageTableGreyBorder messageTableHeaderVerticalBorder">0</td>
+ </tr>
+
+  
+
+   
+   
+<tr class="font10">
+ <td class="cosMessageTableWhite messageTableHeaderVerticalBorder"><input type="checkbox" name="CBox_1" value="checkbox" onClick="ChangeRowColor1(this);editRow(this,'igmpTbl');enableImage1(this,'igmpTbl')"/></td>
+ <td class="messageTableWhiteBorder messageTableHeaderVerticalBorder">g7</td>
+ <td class="messageTableWhiteBorder messageTableHeaderVerticalBorder">1</td>
+ <td class="messageTableWhiteBorder messageTableHeaderVerticalBorder">1</td>
+ <td class="messageTableWhiteBorder messageTableHeaderVerticalBorder">Admit All</td>
+ <td class="messageTableWhiteBorder messageTableHeaderVerticalBorder">Disable</td>
+ <td class="messageTableWhiteBorder messageTableHeaderVerticalBorder">0</td>
+ </tr>
+
+  
+
+   
+   
+<tr class="font10">
+ <td class="cosMessageTableGrey messageTableHeaderVerticalBorder"><input type="checkbox" name="CBox_1" value="checkbox" onClick="ChangeRowColor1(this);editRow(this,'igmpTbl');enableImage1(this,'igmpTbl')"/></td>
+ <td class="messageTableGreyBorder messageTableHeaderVerticalBorder">g8</td>
+ <td class="messageTableGreyBorder messageTableHeaderVerticalBorder">1</td>
+ <td class="messageTableGreyBorder messageTableHeaderVerticalBorder">1</td>
+ <td class="messageTableGreyBorder messageTableHeaderVerticalBorder">Admit All</td>
+ <td class="messageTableGreyBorder messageTableHeaderVerticalBorder">Disable</td>
+ <td class="messageTableGreyBorder messageTableHeaderVerticalBorder">0</td>
+ </tr>
+
+  
+
+                    </table></td>
+                  </tr>
+                  <tr>
+                    <td class="leftNavBg padding4"><table class="tableStyle">
+                      <tr>
+                        <td class="spacer50Percent"><table class="tableStyle">
+                            <tr>
+								<script>createUnitNumbers(1,document.forms[0].unit_no.value);</script><script>createLagNumbers(document.forms[0].unit_no.value);</script><script>createAllNumbers(document.forms[0].unit_no.value);</script>	<!--- Showing unit numbers for all stack units -->
+                            </tr>
+                        </table></td>
+			<td class="spacer40Percent orange10Bold"></td>
+                        <td class="spacer25Percent">&nbsp;</td>
+			<td class="spacer20Percent"><table class="tableStyle">
+
+                            <tr>
+			    <td class="font10Bold spacer15Percent whiteSpace">GO TO INTERFACE</td>
+                              <td>&nbsp;</td>
+                              <td><INPUT type="text" name="inputBox_interface2" class="input" id="inputBox_interface2" onKeyPress="enableImage('igmpTbl')" SIZE="4" VALUE=""></td>
+                              <td>&nbsp;</td>
+			      <td class="spacer10Percent"><a href="javascript:void(0)" onClick="goToSrch('igmpTbl','inputBox_interface2')"><img src="/base/images/Go_on.gif" title="Go" width="44" height="20"/></a></td>
+                            </tr>
+
+                          </table>
+                          <a href="javascript: void(0);"></a></td>
+                        <td class="spacer50Percent">&nbsp;</td>
+                      </tr>
+                    </table></td>
+                  </tr>
+              </table></td>
+              <td class="subSectionBodyDotRight">&nbsp;</td>
+            </tr>
+            <tr>
+              <td colspan="3" class="subSectionBottom">&nbsp;</td>
+            </tr>
+        </table></td>
+      </tr>
+    </table></div>
+
+	<script>
+var str=CreateButtons('image','Cancel','onIpInterfaceCancel(\'igmpTbl\')','btn_Cancel');
+str+=CreateButtons('image','Apply','submitMultipleConf(\'igmpTbl\')','btn_Apply')
+PaintButtons(str);
+enableJavaPort('igmpTbl','java_port');</script>
+
+    
+<INPUT TYPE="hidden" NAME="err_flag" SIZE="16" MAXLENGTH="15" VALUE="0">
+<INPUT TYPE="hidden" NAME="err_msg" SIZE="80" MAXLENGTH="79" VALUE="">
+<INPUT type="hidden" name="selectedPorts" id="selectedPorts" SIZE="2700" MAXLENGTH="2699" VALUE="">
+<INPUT TYPE="hidden" id="submt" NAME="submt" SIZE="16" MAXLENGTH="15" VALUE="">
+<INPUT TYPE="hidden" id="cncel" NAME="cncel" SIZE="16" MAXLENGTH="15" VALUE="">
+<INPUT TYPE="hidden" id="refrsh" NAME="refrsh" SIZE="16" MAXLENGTH="15" VALUE="">
+
+</FORM>
+
+</BODY>
+</HTML>
+

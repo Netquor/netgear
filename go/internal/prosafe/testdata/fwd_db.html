@@ -1,0 +1,235 @@
+
+<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.0 Transitional//EN">
+<HTML>
+  <HEAD>
+    <LINK REL=stylesheet HREF="/base/style.css" TYPE="text/css">
+<META http-equiv="Pragma" content="no-cache">
+<META HTTP-EQUIV="Content-Type" CONTENT="text/html; charset=iso-8859-1">   <!-- Style Sheet link and Meta data     -->
+    <TITLE>NETGEAR GS108T</TITLE>       <!-- Netgear Page Title                 -->
+
+    <SCRIPT src="/base/js/rollover.js" type="text/javascript"></SCRIPT>
+	<SCRIPT src="/base/js/browser.js" type="text/javascript"></SCRIPT>
+    <SCRIPT type='text/javascript' language='JavaScript'>
+      //******************************************************************************
+      //* Purpose: Display an input error message.
+      //* Return:  none
+      //******************************************************************************
+      function DisplayErrorMsg()
+      {
+        alert(document.forms[0].err_msg.value);
+      }
+
+      function check_error()
+      {
+        if (document.forms[0].err_flag.value == 1) 
+        {
+          DisplayErrorMsg();
+        }
+      }
+ 
+      function screen_refresh()
+      {
+        document.forms[0].submit();
+      }
+    </SCRIPT>
+  </HEAD>
+
+  <BODY ONLOAD='check_error()'>
+    <FORM method="post" ACTION="/base/system/fwd_db.html">
+      <DIV class="mainBody mainContainer">
+        <TABLE class="detailsContainer">
+          <TR>
+             <td class="font15Bold"> Address Table </td>
+ <!-- Address Table -->
+          </TR>
+          <TR>
+            <TD class="spacerHeight9"></TD>
+          </TR>
+          <TR>
+            <TD>
+              <TABLE class="tableStyle">
+                <TR>
+                  <TD colspan="3"><script>tbhdr('MAC Address Table','basicAddressTable')</script></TD>
+                </TR>
+                <TR>
+                   
+                  <TD class="subSectionBodyDot">&nbsp;</TD>
+                  <TD>
+                    <TABLE class="tableStyle">
+                      <TR>
+                        <TD class="padding4">
+                          <TABLE class="tableStyle">
+                            <TR>
+                              <TD class="spacer40Percent">
+                                <TABLE class="tableStyle">
+                                  <TR>
+                                    <!-- Search By -->
+                                    <TD class="font10Bold spacer40Percent whiteSpace">Search By</TD>
+                                    <TD class="spacer13Percent">&nbsp;</TD>
+                                    <TD class="spacer58Percent">
+                                      <SELECT name="filter" class="select spacer90Percent" id="searchValue">
+                                        <!-- VLAN ID -->
+                                        <OPTION value="VLANID" selected="selected" >VLAN ID
+                                        <!-- MAC Address -->
+                                        <OPTION value="MACAddress" >MAC Address
+                                        <!-- Port -->
+                                        <OPTION value="Port" >Interface
+                                      </SELECT>
+                                    </TD>
+                                  </TR>
+                                </TABLE>
+                              </TD>
+                              <TD class="spacer25Percent"><IMG src="/base/images/clear.gif" width="10" height="5" /></TD>
+                              <TD class="spacer20Percent">
+                                <TABLE class="tableStyle">
+                                  <TR>
+                                    <TD><INPUT name="inputBox_goTo" type="text" class="input" id="inputBox_Search" onmousedown="enableImage()" onKeyPress="enableImage()" SIZE="18" MAXLENGTH="17" VALUE=""></TD>
+                                    <TD><IMG src="/base/images/clear.gif" width="5" height="5" /><a href="javascript: void(0);"></a></TD>
+                                    <TD class="spacer10Percent"><a href="javascript:void(0)" onClick="mysrch('tbl1','searchValue','inputBox_Search')"><IMG src="/base/images/Go_on.gif" title="Go" width="44" height="20" /></a></TD>
+                                  </TR>
+                                </TABLE>
+                                <a href="javascript:void(0);"></a>
+                              </TD>
+                              <TD class="spacer5Percent">&nbsp;</TD>
+                            </TR>
+                            <TR>
+                              <TD class="spacer40Percent">
+                                <TABLE class="tableStyle">
+                                  <TR>
+                                    <!-- Total MAC Addresses -->
+                                    <TD class="font10Bold padding4Top" NOWRAP>Total MAC Addresses</TD>
+                                    <TD class="spacer2Percent">&nbsp;</TD>
+                                    <TD class="font10 padding4Top">
+                                      <INPUT TYPE=TEXT name="mac_cnt" READONLY class="myinput" VALUE="8"> 
+                                    </TD>
+                                  </TR>
+                                </TABLE>
+                              </TD>
+                            </TR>
+                          </TABLE>
+                        </TD>
+                      </TR>
+                      <TR>
+                        <TD class="paddingsubSectionBodyWide spacer100Percent">
+                          <DIV id="TableContainer">
+                            <TABLE class="tableStyle" id="tbl1">
+                              <TR class="white10Bold">
+                                <!-- VLAN ID -->
+                                <TD class="messageTableHeaderBorder spacer33Percent pointer" onClick="GoTop(); sortTable(this);" title="Sort">VLAN ID</TD>
+                                <!-- MAC Address -->
+                                <TD class="messageTableHeaderBorder spacer33Percent pointer" onClick="GoTop(); sortTable(this);" title="Sort">MAC Address</TD>
+                                <!-- Interface -->
+                                <TD class="messageTableHeaderBorder spacer33Percent pointer" onClick="GoTop(); sortTable(this);" title="Sort">Interface</TD>
+                                <!-- Status -->
+                                <TD class="messageTableHeaderBorder spacer33Percent pointer" onClick="GoTop(); sortTable(this);" title="Sort">Status</TD>
+                              </TR>
+                              
+                              
+                              <TR class = "font10">
+                                
+                                <TD CLASS="messageTableWhiteBorder messageTableHeaderVerticalBorder font10" >1</TD>
+ <TD CLASS="messageTableWhiteBorder messageTableHeaderVerticalBorder font10" >02:00:a5:ff:56:15</TD>
+ <TD CLASS="messageTableWhiteBorder messageTableHeaderVerticalBorder font10" >g6</TD>
+  <TD CLASS="messageTableWhiteBorder messageTableHeaderVerticalBorder font10" >Learned</TD>
+
+                              </TR>
+                              
+                              <TR class = "font10">
+                                
+                                <TD CLASS="messageTableGreyBorder messageTableHeaderVerticalBorder font10" >1</TD>
+ <TD CLASS="messageTableGreyBorder messageTableHeaderVerticalBorder font10" >02:00:1d:a4:ac:5c</TD>
+ <TD CLASS="messageTableGreyBorder messageTableHeaderVerticalBorder font10" >g5</TD>
+  <TD CLASS="messageTableGreyBorder messageTableHeaderVerticalBorder font10" >Learned</TD>
+
+                              </TR>
+                              
+                              <TR class = "font10">
+                                
+                                <TD CLASS="messageTableWhiteBorder messageTableHeaderVerticalBorder font10" >1</TD>
+ <TD CLASS="messageTableWhiteBorder messageTableHeaderVerticalBorder font10" >02:00:c9:a8:8e:aa</TD>
+ <TD CLASS="messageTableWhiteBorder messageTableHeaderVerticalBorder font10" >g1</TD>
+  <TD CLASS="messageTableWhiteBorder messageTableHeaderVerticalBorder font10" >Learned</TD>
+
+                              </TR>
+                              
+                              <TR class = "font10">
+                                
+                                <TD CLASS="messageTableGreyBorder messageTableHeaderVerticalBorder font10" >1</TD>
+ <TD CLASS="messageTableGreyBorder messageTableHeaderVerticalBorder font10" >02:00:d6:60:0c:0e</TD>
+ <TD CLASS="messageTableGreyBorder messageTableHeaderVerticalBorder font10" >c1</TD>
+  <TD CLASS="messageTableGreyBorder messageTableHeaderVerticalBorder font10" >Management</TD>
+
+                              </TR>
+                              
+                              <TR class = "font10">
+                                
+                                <TD CLASS="messageTableWhiteBorder messageTableHeaderVerticalBorder font10" >1</TD>
+ <TD CLASS="messageTableWhiteBorder messageTableHeaderVerticalBorder font10" >02:00:f7:9b:24:6a</TD>
+ <TD CLASS="messageTableWhiteBorder messageTableHeaderVerticalBorder font10" >g7</TD>
+  <TD CLASS="messageTableWhiteBorder messageTableHeaderVerticalBorder font10" >Learned</TD>
+
+                              </TR>
+                              
+                              <TR class = "font10">
+                                
+                                <TD CLASS="messageTableGreyBorder messageTableHeaderVerticalBorder font10" >1</TD>
+ <TD CLASS="messageTableGreyBorder messageTableHeaderVerticalBorder font10" >02:00:b5:73:80:00</TD>
+ <TD CLASS="messageTableGreyBorder messageTableHeaderVerticalBorder font10" >g2</TD>
+  <TD CLASS="messageTableGreyBorder messageTableHeaderVerticalBorder font10" >Learned</TD>
+
+                              </TR>
+                              
+                              <TR class = "font10">
+                                
+                                <TD CLASS="messageTableWhiteBorder messageTableHeaderVerticalBorder font10" >1</TD>
+ <TD CLASS="messageTableWhiteBorder messageTableHeaderVerticalBorder font10" >02:00:ee:c9:f0:06</TD>
+ <TD CLASS="messageTableWhiteBorder messageTableHeaderVerticalBorder font10" >g1</TD>
+  <TD CLASS="messageTableWhiteBorder messageTableHeaderVerticalBorder font10" >Learned</TD>
+
+                              </TR>
+                              
+                              <TR class = "font10">
+                                
+                                <TD CLASS="messageTableGreyBorder messageTableHeaderVerticalBorder font10" >1</TD>
+ <TD CLASS="messageTableGreyBorder messageTableHeaderVerticalBorder font10" >02:00:4d:72:ef:3e</TD>
+ <TD CLASS="messageTableGreyBorder messageTableHeaderVerticalBorder font10" >g3</TD>
+  <TD CLASS="messageTableGreyBorder messageTableHeaderVerticalBorder font10" >Learned</TD>
+
+                              </TR>
+                              
+                            </TABLE>
+                          </DIV>
+                        </TD>
+                      </TR>
+                    </TABLE>
+                  </TD>
+                  <TD class="subSectionBodyDotRight">&nbsp;</TD>
+                </TR>
+                <TR>
+                  <TD colspan="3" class="subSectionBottom">&nbsp;</TD>
+                </TR>
+              </TABLE>
+            </TD>
+          </TR>
+          <TR>
+            <TD><IMG src="/base/images/clear.gif" width="5" height="21" /></TD>
+          </TR>
+        </TABLE>
+      </DIV>
+	  
+      <SCRIPT>
+        var str=CreateButtons('image','Clear','clearform()','btn_Clear','','on')
+            str+=CreateButtons('image','Refresh','refreshform()','btn_Refresh','','on');
+            str+=CreateButtons('image','Cancel','onCancel()','btn_Cancel');
+            PaintButtons(str);
+      </SCRIPT>
+	  
+      <INPUT TYPE="hidden" id="refrsh" NAME="refrsh" SIZE="16" MAXLENGTH="15" VALUE="">
+      <INPUT TYPE="hidden" id="cncel" NAME="cncel" SIZE="16" MAXLENGTH="15" VALUE="">
+      <INPUT TYPE="hidden" id="Clear_on" NAME="Clear_on" SIZE="16" MAXLENGTH="15" VALUE="">
+      <INPUT TYPE="hidden" NAME="err_flag" SIZE="16" MAXLENGTH="15" VALUE="0">
+      <INPUT TYPE="hidden" NAME="err_msg" SIZE="128" MAXLENGTH="512" VALUE="">
+    </FORM>
+  </BODY>
+</HTML>
+

@@ -1,0 +1,202 @@
+
+<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.0 Transitional//EN">
+<html>
+<HEAD>
+  <LINK REL=stylesheet HREF="/base/style.css" TYPE="text/css">
+<META http-equiv="Pragma" content="no-cache">
+<META HTTP-EQUIV="Content-Type" CONTENT="text/html; charset=iso-8859-1"> <!-- Style Sheet link and Meta data     --> 
+  <TITLE>NETGEAR GS108T</TITLE>  <!-- Netgear Page Title		-->
+<script  src="/base/js/rollover.js" type="text/javascript"></script>
+<script type='text/javascript' language='JavaScript'>
+  function DisplayErrorMsg()
+  //******************************************************************************
+  //* Purpose: Display an input error message.
+  //* Return:  none
+  //******************************************************************************
+  {
+    alert(document.forms[0].err_msg.value);
+  }
+
+  function CheckError()
+  {
+    if (document.forms[0].err_flag.value == 1) 
+    {
+      DisplayErrorMsg();
+    }
+  }
+
+  function screen_refresh()
+  {
+    document.forms[0].submit();
+  }
+</script>
+</head>
+
+<body onload="CheckError()">
+<FORM method="post" ACTION="/base/system/port/cableTest.html">
+  <div class="mainBody mainContainer">
+
+<INPUT TYPE="hidden" NAME="unit_no" SIZE="16" MAXLENGTH="15" VALUE="1">
+<INPUT type="hidden" name="java_port" id="java_port" SIZE="16" MAXLENGTH="15" VALUE=""> 
+
+   <table class="detailsAreaContainer">
+      <tr>
+        <td class="font15Bold">Cable Test</td>
+      </tr>
+      <tr>
+        <td class="spacerHeight9"></td>
+      </tr>
+      <tr class="detailsAreaContainer">
+        <td><table class="tableStyle">
+            <tr>
+              <td colspan="3"><script>tbhdr('Cable Test','cableTest')</script></td>
+            </tr>
+            <tr>
+              <td class="subSectionBodyDot">&nbsp;</td>
+              <td class="spacer100Percent paddingsubSectionBodyWide"><table class="tableStyle">
+                  <tr>
+                    <td class="padding4"><table class="tableStyle">
+                        <tr>
+                          <td class="spacer15Percent"><table class="tableStyle">
+                              <tr>
+                                <script>createUnitNumbers(1,document.forms[0].unit_no.value);</script> <!--- Showing unit numbers -->
+                              </tr>
+                          </table></td>
+                          <td class="spacer15Percent">&nbsp;</td>
+                          <td class="spacer15Percent"><table class="tableStyle">
+                            </table>
+                          <a href="javascript:void(0);"></a></td>
+                          <td class="spacer50Percent">&nbsp;</td>
+                        </tr>
+                    </table></td>
+                  </tr>
+                  <tr>
+                    <td class="spacer100Percent paddingsubSectionBodyWide"><table class="tableStyle"  id='ip_acl_tbl'>
+                    <tr class="white10Bold" id="editRow">
+                          <td class="messageTableHeaderBorder messageTableHeaderVerticalBorder spacer10Percent">Port</td>
+                          <td class="messageTableHeaderBorder messageTableHeaderVerticalBorder">Cable Status</td>
+                          <td class="messageTableHeaderBorder messageTableHeaderVerticalBorder">Cable Length</td>
+                          <td class="messageTableHeaderBorder messageTableHeaderVerticalBorder">Failure Location</td>
+                  </TR>
+                  
+                  
+                     
+                  <TR class="font10">
+ <td CLASS="messageTableWhiteBorder messageTableHeaderVerticalBorder font10" >g1</TD>
+ <td CLASS="messageTableWhiteBorder messageTableHeaderVerticalBorder font10" >Normal</TD>
+ <td CLASS="messageTableWhiteBorder messageTableHeaderVerticalBorder font10" >5m-6m</TD>
+ <td CLASS="messageTableWhiteBorder messageTableHeaderVerticalBorder font10" > </TD>
+</tr>
+
+
+                     
+                  <TR class="font10">
+ <td CLASS="messageTableGreyBorder messageTableHeaderVerticalBorder font10" >g2</TD>
+ <td CLASS="messageTableGreyBorder messageTableHeaderVerticalBorder font10" >Normal</TD>
+ <td CLASS="messageTableGreyBorder messageTableHeaderVerticalBorder font10" >5m-6m</TD>
+ <td CLASS="messageTableGreyBorder messageTableHeaderVerticalBorder font10" > </TD>
+</tr>
+
+
+                     
+                  <TR class="font10">
+ <td CLASS="messageTableWhiteBorder messageTableHeaderVerticalBorder font10" >g3</TD>
+ <td CLASS="messageTableWhiteBorder messageTableHeaderVerticalBorder font10" >Normal</TD>
+ <td CLASS="messageTableWhiteBorder messageTableHeaderVerticalBorder font10" >2m-3m</TD>
+ <td CLASS="messageTableWhiteBorder messageTableHeaderVerticalBorder font10" > </TD>
+</tr>
+
+
+                     
+                  <TR class="font10">
+ <td CLASS="messageTableGreyBorder messageTableHeaderVerticalBorder font10" >g4</TD>
+ <td CLASS="messageTableGreyBorder messageTableHeaderVerticalBorder font10" >Open</TD>
+ <td CLASS="messageTableGreyBorder messageTableHeaderVerticalBorder font10" > </TD>
+ <td CLASS="messageTableGreyBorder messageTableHeaderVerticalBorder font10" >7m</TD>
+</tr>
+
+
+                     
+                  <TR class="font10">
+ <td CLASS="messageTableWhiteBorder messageTableHeaderVerticalBorder font10" >g5</TD>
+ <td CLASS="messageTableWhiteBorder messageTableHeaderVerticalBorder font10" >Normal</TD>
+ <td CLASS="messageTableWhiteBorder messageTableHeaderVerticalBorder font10" >0m-1m</TD>
+ <td CLASS="messageTableWhiteBorder messageTableHeaderVerticalBorder font10" > </TD>
+</tr>
+
+
+                     
+                  <TR class="font10">
+ <td CLASS="messageTableGreyBorder messageTableHeaderVerticalBorder font10" >g6</TD>
+ <td CLASS="messageTableGreyBorder messageTableHeaderVerticalBorder font10" >Normal</TD>
+ <td CLASS="messageTableGreyBorder messageTableHeaderVerticalBorder font10" >8m</TD>
+ <td CLASS="messageTableGreyBorder messageTableHeaderVerticalBorder font10" > </TD>
+</tr>
+
+
+                     
+                  <TR class="font10">
+ <td CLASS="messageTableWhiteBorder messageTableHeaderVerticalBorder font10" >g7</TD>
+ <td CLASS="messageTableWhiteBorder messageTableHeaderVerticalBorder font10" >Normal</TD>
+ <td CLASS="messageTableWhiteBorder messageTableHeaderVerticalBorder font10" >15m-17m</TD>
+ <td CLASS="messageTableWhiteBorder messageTableHeaderVerticalBorder font10" > </TD>
+</tr>
+
+
+                     
+                  <TR class="font10">
+ <td CLASS="messageTableGreyBorder messageTableHeaderVerticalBorder font10" >g8</TD>
+ <td CLASS="messageTableGreyBorder messageTableHeaderVerticalBorder font10" >Open</TD>
+ <td CLASS="messageTableGreyBorder messageTableHeaderVerticalBorder font10" > </TD>
+ <td CLASS="messageTableGreyBorder messageTableHeaderVerticalBorder font10" >4m</TD>
+</tr>
+
+
+                    </table></td>
+                  </tr>
+                  <tr>
+                    <td class="padding4"><table class="tableStyle">
+                      <tr>
+                        <td class="spacer15Percent"><table class="tableStyle">
+                            <tr>
+                             <script>createUnitNumbers(1,document.forms[0].unit_no.value);</script> <!--- Showing unit numbers -->
+                            </tr>
+                        </table></td>
+                        <td class="spacer15Percent">&nbsp;</td>
+                        <td class="spacer15Percent"><table class="tableStyle">
+                        </table>
+                          <a href="javascript: void(0);"></a></td>
+                        <td class="spacer50Percent">&nbsp;</td>
+                      </tr>
+                    </table></td>
+                  </tr>
+              </table></td>
+              <td class="subSectionBodyDotRight">&nbsp;</td>
+            </tr>
+            <tr>
+              <td colspan="3" class="subSectionBottom">&nbsp;</td>
+            </tr>
+        </table></td>
+      </tr>
+    </table></div>
+
+<script>
+var str=CreateButtons('image','Refresh','refreshform()','btn_Refresh','','on');
+PaintButtons(str);
+</script>
+<INPUT TYPE="hidden" NAME="err_flag" SIZE="16" MAXLENGTH="15" VALUE="0">
+<INPUT TYPE="hidden" NAME="err_msg" SIZE="80" MAXLENGTH="79" VALUE="">
+<INPUT TYPE="hidden" name="selectedPorts" id="selectedPorts" SIZE="2700" MAXLENGTH="2699" VALUE="">
+<INPUT TYPE="hidden" id="refrsh" NAME="refrsh" SIZE="16" MAXLENGTH="15" VALUE="">
+<INPUT TYPE="hidden" id="port_id" NAME="port_id" SIZE="16" MAXLENGTH="15" VALUE="">
+<INPUT TYPE="hidden" id="click_id" NAME="click_id" SIZE="16" MAXLENGTH="15" VALUE="">
+
+<INPUT TYPE="hidden" id="Clear_on" NAME="Clear_on" SIZE="16" MAXLENGTH="15" VALUE="">
+
+</FORM>
+
+</BODY>
+</HTML>
+
+
+

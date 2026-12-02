@@ -1,0 +1,91 @@
+<!DOCTYPE HTML>
+<html>
+<head>
+<title>Cable Tester</title>
+<meta http-equiv="Content-Type" content="text/html; charset=utf-8">
+<meta http-equiv="X-UA-Compatible" content="IE=edge,chrome=1">
+<link rel="stylesheet" type="text/css" href="style.css?v=1.0">
+<script src="frame.js?v=1.0" type="text/javascript"></script>
+<script src="function.js?v=1.0" type="text/javascript"></script>
+</head>
+
+<body onload="initTableCss()">
+<form method="post" action="cableDiagnoses.cgi">
+<table class="detailsAreaContainer">
+<tr>
+<td><table class="tableStyle">
+<tr>
+<script>tbhdrTable('Cable Tester', 'cableTester')</script>
+</tr>
+<tr><td class="topTitleBottomBar" colspan="2"></td></tr>
+<tr><td class="paddingTableBody" colspan="2"><table class="tableStyle" id="tbl2" style='width:745px;'> </td></tr>
+<tr>
+<tr>
+<td class="def_TH spacer4Percent"><input type="checkbox" name="checkALL" rownumber="" value="notchecked" onclick="checkAllCheckedRows('portID')" /></td>
+<td class="def_TH">Port</td>
+<td class="def_TH">Test Results</td>
+<td class="def_TH">Cable Fault Distance (meters)</td>
+</tr>
+
+<tr class="portID"><td class="def firstCol def_center"><input type="checkbox" class='checkbox' name="port1" rownumber="" value="checked" onclick="checkOnclick('portID')" notchecked></td>
+<td class="def" sel="text">1</td>
+<td class="def" sel="text">Normal</td>
+<td class="def" sel="text">-</td>
+</tr>
+
+<tr class="portID"><td class="def firstCol def_center"><input type="checkbox" class='checkbox' name="port2" rownumber="" value="checked" onclick="checkOnclick('portID')" notchecked></td>
+<td class="def" sel="text">2</td>
+<td class="def" sel="text">Open</td>
+<td class="def" sel="text">12</td>
+</tr>
+
+<tr class="portID"><td class="def firstCol def_center"><input type="checkbox" class='checkbox' name="port3" rownumber="" value="checked" onclick="checkOnclick('portID')" notchecked></td>
+<td class="def" sel="text">3</td>
+<td class="def" sel="text"></td>
+<td class="def" sel="text"></td>
+</tr>
+
+<tr class="portID"><td class="def firstCol def_center"><input type="checkbox" class='checkbox' name="port4" rownumber="" value="checked" onclick="checkOnclick('portID')" notchecked></td>
+<td class="def" sel="text">4</td>
+<td class="def" sel="text"></td>
+<td class="def" sel="text"></td>
+</tr>
+
+<tr class="portID"><td class="def firstCol def_center"><input type="checkbox" class='checkbox' name="port5" rownumber="" value="checked" onclick="checkOnclick('portID')" notchecked></td>
+<td class="def" sel="text">5</td>
+<td class="def" sel="text"></td>
+<td class="def" sel="text"></td>
+</tr>
+
+<tr class="portID"><td class="def firstCol def_center"><input type="checkbox" class='checkbox' name="port6" rownumber="" value="checked" onclick="checkOnclick('portID')" notchecked></td>
+<td class="def" sel="text">6</td>
+<td class="def" sel="text"></td>
+<td class="def" sel="text"></td>
+</tr>
+
+<tr class="portID"><td class="def firstCol def_center"><input type="checkbox" class='checkbox' name="port7" rownumber="" value="checked" onclick="checkOnclick('portID')" notchecked></td>
+<td class="def" sel="text">7</td>
+<td class="def" sel="text"></td>
+<td class="def" sel="text"></td>
+</tr>
+
+<tr class="portID"><td class="def firstCol def_center"><input type="checkbox" class='checkbox' name="port8" rownumber="" value="checked" onclick="checkOnclick('portID')" notchecked></td>
+<td class="def" sel="text">8</td>
+<td class="def" sel="text"></td>
+<td class="def" sel="text"></td>
+</tr>
+
+</table>
+</td></tr>
+<input type="hidden" name='hash' id='hash' value='12639'>
+</table>
+</td></tr>
+</form>
+
+<script>
+var str = CreateButtons('button', 'Test Selected Port', 'javaScript:void(0)', '', 'off');
+PaintButtons(str);
+</script>
+</body>
+</html>
+

@@ -1,0 +1,340 @@
+
+<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.0 Transitional//EN">
+<HTML>
+<HEAD>
+  <LINK REL=stylesheet HREF="/base/style.css" TYPE="text/css">
+<META http-equiv="Pragma" content="no-cache">
+<META HTTP-EQUIV="Content-Type" CONTENT="text/html; charset=iso-8859-1"> <!-- Style Sheet link and Meta data     --> 
+  <TITLE>NETGEAR GS108T</TITLE>  <!-- Netgear Page Title		-->
+<script  src="/base/js/rollover.js" type="text/javascript"></script>
+<script type='text/javascript' language='JavaScript'>
+  function screen_refresh()
+  {
+      document.forms[0].submit();
+  }
+
+  function DisplayErrorMsg()
+  //******************************************************************************
+  //* Purpose: Display an input error message.
+  //* Return:  none
+  //******************************************************************************
+  {
+      alert(document.forms[0].err_msg.value);
+  }
+
+  function CheckError()
+  {
+     if (document.forms[0].err_flag.value == 1) {
+        DisplayErrorMsg();
+     }
+  }
+  </script>
+</HEAD>
+
+<BODY onLoad='CheckError()' >
+<FORM method="post" ACTION="/base/system/stats/stats_port.html">
+  <div class="mainBody mainContainer">
+    <table class="detailsContainer">
+      <tr>
+        <td class="font15Bold">Port Detailed Statistics</td>
+      </tr>
+      <tr>
+        <td class="spacerHeight9"></td>
+      </tr>
+      <tr>
+        <td>
+          <table class="detailsContainer">
+            <tr>
+              <td colspan="3">
+                <script>tbhdr('Detailed Statistics','detailedStatistics')</script>
+              </td>
+            </tr>
+            <tr>
+              <td class="subSectionBodyDot">&nbsp;</td>
+              <td class="paddingsubSectionBodyNone">
+                <table class="tableStyle">
+                  <TR>
+                    <TD class="font10Bold spacer58Percent">Interface</TD>
+                    <TD class="spacer40Percent">
+                      <SELECT class="select" name="stats_intf" ONCHANGE="screen_refresh()" SIZE="1">
+<OPTION class="selectfield" value="1" SELECTED>g1
+<OPTION class="selectfield" value="2">g2
+<OPTION class="selectfield" value="3">g3
+<OPTION class="selectfield" value="4">g4
+<OPTION class="selectfield" value="5">g5
+<OPTION class="selectfield" value="6">g6
+<OPTION class="selectfield" value="7">g7
+<OPTION class="selectfield" value="8">g8
+<OPTION class="selectfield" value="14">l1
+<OPTION class="selectfield" value="15">l2
+<OPTION class="selectfield" value="16">l3
+<OPTION class="selectfield" value="17">l4</SELECT>
+                    </TD>
+                  </TR>
+
+                  
+                  <TR>
+                    <TD class="font10Bold spacer58Percent">MST ID  </TD>
+                    <TD class="spacer40Percent">
+                      <SELECT class="select" name="mstId" SIZE="1">
+<OPTION class="selectfield" value="0" SELECTED>CST</SELECT>
+                    </TD>
+                  </TR>
+                  
+
+                  <TR>
+                    <TD class="font10Bold spacer58Percent">ifIndex</TD><!-- ifIndex -->
+                    <TD><INPUT type="TEXT" name="IfIndex" class="rowvaluenew" VALUE="1">
+                    </td>
+                  </TR>
+
+                  
+                  <TR>
+                    <TD class="font10Bold spacer58Percent">Port Type</TD><!-- Port Type -->
+                    <TD class="spacer40Percent"><INPUT type="TEXT" name="port_type" class="rowvaluenew" SIZE="20" MAXLENGTH="19" VALUE=" ">
+                    </td>
+                  </TR>
+
+                  <tr>
+                    <TD class="font10Bold spacer58Percent">Port Channel ID</TD><!-- Lag Id -->
+                    <TD class="spacer40Percent"><INPUT type="TEXT" name="lag_id" class="rowvaluenew" SIZE="20" MAXLENGTH="19" VALUE="Disable">
+                    </TD>
+                  </tr>
+
+                  
+                  <tr>
+                    <TD class="font10Bold spacer58Percent">Port Role</TD><!-- Port Role -->
+                    <TD class="spacer40Percent"><INPUT type="TEXT" name="port_role" class="rowvaluenew" SIZE="15" MAXLENGTH="15" VALUE="Disabled">
+                    </TD>
+                  </tr>
+                  
+
+                  <TR>
+                    <TD class="font10Bold spacer58Percent">STP Mode </TD><!-- Stp Mode -->
+                    <TD class="spacer40Percent">
+                    <INPUT type="TEXT" name="stp_mode" class="rowvaluenew" SIZE="20" MAXLENGTH="19" VALUE="">
+                    </td>
+                  </TR>
+                  <TR>
+                    <TD class="font10Bold spacer58Percent">STP State </TD><!-- Stp State -->
+                    <TD class="spacer40Percent"><INPUT type="TEXT" name="stp_state" class="rowvaluenew" SIZE="20" MAXLENGTH="19" VALUE="Manual forwarding">
+                    </td>
+                  </TR>
+
+                  <TR>
+                    <TD class="font10Bold spacer58Percent">Admin Mode </TD><!-- Admin Mode -->
+                    <TD class="spacer40Percent"><INPUT type="TEXT" name="admin_mode" class="rowvaluenew" SIZE="20" MAXLENGTH="19" VALUE="Enable">
+                    </td>
+                  </TR>
+
+                  <TR>
+                    <TD class="font10Bold spacer58Percent">LACP Mode </TD><!-- Lacp Mode -->
+                    <TD class="spacer40Percent"><INPUT type="TEXT" name="lacp_mode" class="rowvaluenew" SIZE="20" MAXLENGTH="19" VALUE="Enable">
+                    </td>
+                  </TR>
+                  <TR>
+                    <TD class="font10Bold spacer58Percent">Physical Mode </TD><!-- Physical Mode -->
+                    <TD class="spacer40Percent"><INPUT type="TEXT" name="phys_mode" class="rowvaluenew" SIZE="26" MAXLENGTH="25" VALUE="Auto">
+                    </td>
+                  </TR>
+                  <TR>
+                    <TD class="font10Bold spacer58Percent">Physical Status</TD><!-- Physical Status-->
+                    <TD class="spacer40Percent"><INPUT type="TEXT" name="phys_stat" class="rowvaluenew" SIZE="27" MAXLENGTH="26" VALUE="1000 Mbps Full Duplex">
+                    </td>
+                  </TR>
+                  <TR>
+                    <TD class="font10Bold spacer58Percent">Link Status</TD><!--Link Status-->
+                    <TD class="spacer40Percent"><INPUT type="TEXT" name="link_stat" class="rowvaluenew" SIZE="20" MAXLENGTH="19" VALUE="Link Up">
+                    </td>
+                  </TR>
+                  <TR>
+                    <TD class="font10Bold spacer58Percent">Link Trap </TD><!-- Link Trap -->
+                    <TD class="spacer40Percent"><INPUT type="TEXT" name="link_trap" class="rowvaluenew" SIZE="20" MAXLENGTH="19" VALUE="Enable">
+                    </td>
+                  </TR>
+                  
+
+                  <TR><TD class = "font10Bold spacer58Percent">Packets RX and TX 64 Octets</TD><TD class="spacer40Percent">1628</TD></TR>
+                  <!-- Packets RX and TX 64 Octets            -->
+                  <TR><TD class = "font10Bold spacer58Percent">Packets RX and TX 65-127 Octets</TD><TD class="spacer40Percent">3417</TD></TR>
+                  <!-- Packets RX and TX 65-127 Octets        -->
+                  <TR><TD class = "font10Bold spacer58Percent">Packets RX and TX 128-255 Octets</TD><TD class="spacer40Percent">640</TD></TR>
+                  <!-- Packets RX and TX 128-255 Octets       -->
+                  <TR><TD class = "font10Bold spacer58Percent">Packets RX and TX 256-511 Octets</TD><TD class="spacer40Percent">574</TD></TR>
+                  <!-- Packets RX and TX 256-511 Octets       -->
+                  <TR><TD class = "font10Bold spacer58Percent">Packets RX and TX 512-1023 Octets</TD><TD class="spacer40Percent">223</TD></TR>
+                  <!-- Packets RX and TX 512-1023 Octets      -->
+                  <TR><TD class = "font10Bold spacer58Percent">Packets RX and TX 1024-1518 Octets</TD><TD class="spacer40Percent">1316</TD></TR>
+                  <!-- Packets RX and TX 1024-1518 Octets     -->
+                  
+                      <TR><TD class = "font10Bold spacer58Percent">Packets RX and TX > 1522 Octets</TD><TD class="spacer40Percent">0</TD></TR>
+                      <!-- Packets RX and TX > 1522 Octets     -->
+                  
+
+                  <TR><TD class = "font10Bold spacer58Percent">Octets Received</TD><TD class="spacer40Percent">1194686</TD></TR>
+                  <!-- Total Packets Received (Octets)        -->
+                  <TR><TD class = "font10Bold spacer58Percent">Packets Received 64 Octets</TD><TD class = "spacer40Percent">1301</TD></TR>
+                  <!-- Packets Received 64 Octets             -->
+                  <TR><TD class = "font10Bold spacer58Percent">Packets Received 65-127 Octets</TD><TD class = "spacer40Percent">2228</TD></TR>
+                  <!-- Packets Received 65-127 Octets         -->
+                  <TR><TD class = "font10Bold spacer58Percent">Packets Received 128-255 Octets</TD><TD class = "spacer40Percent">360</TD></TR>
+                  <!-- Packets Received 128-255 Octets        -->
+                  <TR><TD class = "font10Bold spacer58Percent">Packets Received 256-511 Octets</TD><TD class = "spacer40Percent">239</TD></TR>
+                  <!-- Packets Received 256-511 Octets        -->
+                  <TR><TD class = "font10Bold spacer58Percent">Packets Received 512-1023 Octets</TD><TD class = "spacer40Percent">73</TD></TR>
+                  <!-- Packets Received 512-1023 Octets       -->
+                  <TR><TD class = "font10Bold spacer58Percent">Packets Received 1024-1518 Octets</TD><TD class = "spacer40Percent">507</TD></TR>
+                  <!-- Packets Received 1024-1518 Octets      -->
+                  
+                  <!-- Packets Received 1519-1530 Octets      -->
+                  <TR><TD class = "font10Bold spacer58Percent">Packets Received > 1522 Octets</TD><TD class = "spacer40Percent">0</TD></TR>
+                  <!-- Packets Received > 1530 Octets         -->
+                  
+                  <TR><TD class = "font10Bold spacer58Percent">Total Packets Received Without Errors</TD><TD class = "spacer40Percent">4708</TD></TR>
+                  <!-- Total Packets Received Without Errors  -->
+                  <TR><TD class = "font10Bold spacer58Percent">Unicast Packets Received</TD><TD class = "spacer40Percent">3519</TD></TR>
+                  <!-- Unicast Packets Received               -->
+                  <TR><TD class = "font10Bold spacer58Percent">Multicast Packets Received</TD><TD class = "spacer40Percent">72</TD></TR>
+                  <!-- Multicast Packets Received             -->
+                  <TR><TD class = "font10Bold spacer58Percent">Broadcast Packets Received</TD><TD class = "spacer40Percent">1117</TD></TR>
+                  <!-- Broadcast Packets Received             -->
+                  <TR><TD class = "font10Bold spacer58Percent">Total Packets Received with MAC Errors</TD><TD class = "spacer40Percent">0</TD></TR>
+                  <!-- Total Packets Received with MAC Errors -->
+                  <TR><TD class = "font10Bold spacer58Percent">Jabbers Received</TD><TD class = "spacer40Percent">0</TD></TR>
+                  <!-- Jabbers Received -->
+                  <TR><TD class = "font10Bold spacer58Percent">Fragments Received</TD><TD class = "spacer40Percent">0</TD></TR>
+                  <!-- Fragments Received -->
+                  <TR><TD class = "font10Bold spacer58Percent">Undersize Received</TD><TD class = "spacer40Percent">0</TD></TR>
+                  <!-- Undersize Received -->
+                  <TR><TD class = "font10Bold spacer58Percent">Alignment Errors</TD><TD class = "spacer40Percent">0</TD></TR>
+                  <!-- Alignment Errors -->
+                  <TR><TD class = "font10Bold spacer58Percent">Rx FCS Errors</TD><TD class = "spacer40Percent">0</TD></TR>
+                  <!-- Rx FCS Errors -->
+                  <TR><TD class = "font10Bold spacer58Percent">Overruns</TD><TD class = "spacer40Percent">0</TD></TR>
+                  <!-- Overruns -->
+                  
+                  <TR><TD class = "font10Bold spacer58Percent">802.3x Pause Frames Received</TD><TD class = "spacer40Percent">0</TD></TR>
+                  <!-- 802.3x Pause Frames Received -->
+                  
+                  <!-- VLAN Membership Mismatch -->
+                  
+                  <!-- VLAN Viable Discards -->
+                  <TR><TD class = "font10Bold spacer58Percent">Broadcast Storm Recovery</TD><TD class = "spacer40Percent">0</TD></TR>
+                  <!-- Broadcast Storm Recovery -->
+                  
+                  <TR><TD class = "font10Bold spacer58Percent">Total Packets Transmitted (Octets)</TD><TD class="spacer40Percent">1477470</TD></TR>
+                  <!-- Total Packets Transmitted (Octets) -->
+                  <TR><TD class = "font10Bold spacer58Percent">Packets Transmitted 64 Octets</TD><TD class = "spacer40Percent">327</TD></TR>
+                  <!-- Packets Transmitted 64 Octets -->
+                  <TR><TD class = "font10Bold spacer58Percent">Packets Transmitted 65-127 Octets</TD><TD class = "spacer40Percent">1189</TD></TR>
+                  <!-- Packets Transmitted 65-127 Octets -->
+                  <TR><TD class = "font10Bold spacer58Percent">Packets Transmitted 128-255 Octets</TD><TD class = "spacer40Percent">280</TD></TR>
+                  <!-- Packets Transmitted 128-255 Octets -->
+                  <TR><TD class = "font10Bold spacer58Percent">Packets Transmitted 256-511 Octets</TD><TD class = "spacer40Percent">335</TD></TR>
+                  <!-- Packets Transmitted 256-511 Octets -->
+                  <TR><TD class = "font10Bold spacer58Percent">Packets Transmitted 512-1023 Octets</TD><TD class = "spacer40Percent">150</TD></TR>
+                  <!-- Packets Transmitted 512-1023 Octets -->
+                  <TR><TD class = "font10Bold spacer58Percent">Packets Transmitted 1024-1518 Octets</TD><TD class = "spacer40Percent">809</TD></TR>
+                  <!-- Packets Transmitted 1024-1518 Octets -->
+                  
+                  
+                      <TR><TD class = "font10Bold spacer58Percent">Packets Transmitted > 1522 Octets</TD><TD class = "spacer40Percent">0</TD></TR>
+                      <!-- Packets Transmitted > 1530 Octets         -->
+                  
+                  <!-- Packets Transmitted 1519-1530 Octets -->
+                  <!-- <TR><TD class = "font10Bold spacer58Percent">Max Info</TD><TD class = "spacer40Percent">1518</TD></TR>    Max Info  -->
+                  
+                     <TR><TD class = "font10Bold spacer58Percent">Maximum Frame Size</TD><TD class = "spacer40Percent">1518</TD></TR>                     <!-- Max Frame Size -->
+                  
+                  
+                  <TR><TD class = "font10Bold spacer58Percent">Total Packets Transmitted Successfully</TD><TD class = "spacer40Percent">3090</TD></TR>
+                  <!-- Total Packets Transmitted Successfully -->
+                  <TR><TD class = "font10Bold spacer58Percent">Unicast Packets Transmitted</TD><TD class = "spacer40Percent">2997</TD></TR>
+                  <!-- Unicast Packets Transmitted -->
+                  <TR><TD class = "font10Bold spacer58Percent">Multicast Packets Transmitted</TD><TD class = "spacer40Percent">50</TD></TR>
+                  <!-- Multicast Packets Transmitted -->
+                  <TR><TD class = "font10Bold spacer58Percent">Broadcast Packets Transmitted</TD><TD class = "spacer40Percent">43</TD></TR>
+                  <!-- Broadcast Packets Transmitted -->
+                  <TR><TD class = "font10Bold spacer58Percent">Total Transmit Errors</TD><TD class = "spacer40Percent">0</TD></TR>
+                  <!-- Total Transmit Errors -->
+                  <TR><TD class = "font10Bold spacer58Percent">Tx FCS Errors</TD><TD class = "spacer40Percent">0</TD></TR>
+                  <!-- Tx FCS Errors -->
+                  
+                  <TR><TD class = "font10Bold spacer58Percent">Underrun Errors</TD><TD class = "spacer40Percent">0</TD></TR>
+                  <!-- Underrun Errors -->
+                  
+                  <TR><TD class = "font10Bold spacer58Percent">Total Transmit Packets Discarded</TD><TD class = "spacer40Percent">0</TD></TR>
+                  <!-- Total Transmit Packets Discarded -->
+                  <TR><TD class = "font10Bold spacer58Percent">Single Collision Frames</TD><TD class = "spacer40Percent">0</TD></TR>
+                  <!-- Single Collision Frames -->
+                  <TR><TD class = "font10Bold spacer58Percent">Multiple Collision Frames</TD><TD class = "spacer40Percent">0</TD></TR>
+                  <!-- Multiple Collision Frames -->
+                  <TR><TD class = "font10Bold spacer58Percent">Excessive Collision Frames</TD><TD class = "spacer40Percent">0</TD></TR>
+                  <!-- Excessive Collision Frames -->
+                  <TR><TD class = "font10Bold spacer58Percent">Port Membership Discards</TD><TD class = "spacer40Percent">0</TD></TR>
+                  <!-- Port Membership Discards -->
+                  
+                  <!-- VLAN Viable Discards -->
+                  
+                  
+                  <TR><TD class = "font10Bold spacer58Percent">STP BPDUs Received</TD><TD class = "spacer40Percent">0</TD></TR>
+                  <!-- STP BPDU's Received -->
+                  <TR><TD class = "font10Bold spacer58Percent">STP BPDUs Transmitted</TD><TD class = "spacer40Percent">0</TD></TR>
+                  <!-- STP BPDU's Transmitted -->
+                  <TR><TD class = "font10Bold spacer58Percent">RSTP BPDUs Received</TD><TD class = "spacer40Percent">0</TD></TR>
+                  <!-- RSTP BPDU's Received -->
+                  <TR><TD class = "font10Bold spacer58Percent">RSTP BPDUs Transmitted</TD><TD class = "spacer40Percent">0</TD></TR>
+                  <!-- RSTP BPDU's Transmitted -->
+                  <TR><TD class = "font10Bold spacer58Percent">MSTP BPDUs Received</TD><TD class = "spacer40Percent">0</TD></TR>
+                  <!-- MSTP BPDU's Received -->
+                  <TR><TD class = "font10Bold spacer58Percent">MSTP BPDUs Transmitted</TD><TD class = "spacer40Percent">0</TD></TR>
+                  <!-- MSTP BPDU's Transmitted -->
+                  
+
+                  <TR><TD class = "font10Bold spacer58Percent">802.3x Pause Frames Transmitted</TD><TD class = "spacer40Percent">0</TD></TR>
+                  <!-- 802.3x Pause Frames Transmitted -->
+                  
+                  
+                  <TR><TD class = "font10Bold spacer58Percent">EAPOL Frames Received</TD><TD class = "spacer40Percent">0</TD></TR>
+                  <!-- EAPOL Frames Transmitted -->
+                  <TR><TD class = "font10Bold spacer58Percent">EAPOL Frames Transmitted</TD><TD class = "spacer40Percent">0</TD></TR>
+                  <!-- EAPOL Frames Received -->
+                  
+                  
+                  <TR>
+                    <TD class = "font10Bold spacer58Percent">Time Since Counters Last Cleared</TD>  <!-- Time Since Counters last cleared -->
+                    <TD><INPUT type="TEXT" name="TimeSnceCntrClear" class="rowvaluenew" TABINDEX="-1" SIZE="20" MAXLENGTH="19" VALUE="0 day 0 hr 2 min 21 sec">
+                    </TD>
+                  </TR>
+                  
+                  
+                  
+                </Table>
+              </TD>
+              <td class="subSectionBodyDotRight">&nbsp;</td>
+            </tr>
+            <tr>
+              <td colspan="3" class="subSectionBottom">&nbsp;</td>
+            </tr>
+          </table>
+        </td>
+      </tr>
+    </table>
+  </div>
+
+<script>
+var str=CreateButtons('image','Clear','clearform()','btn_Clear','','on')
+    str+=CreateButtons('image','Refresh','refreshform()','btn_Refresh','','on');
+PaintButtons(str);
+</script>
+
+<INPUT TYPE="hidden" NAME="err_flag" SIZE="16" MAXLENGTH="15" VALUE="0">
+<INPUT TYPE="hidden" NAME="err_msg" SIZE="128" MAXLENGTH="127" VALUE="">
+<INPUT TYPE="hidden" id="refrsh" NAME="refrsh" SIZE="16" MAXLENGTH="15" VALUE="">
+
+<INPUT TYPE="hidden" id="Clear_on" NAME="Clear_on" SIZE="16" MAXLENGTH="15" VALUE="">
+
+</FORM>
+</BODY>
+</HTML> 
+

@@ -1,0 +1,254 @@
+
+
+<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.0 Transitional//EN">
+<HTML>
+  <HEAD>
+    <LINK REL=stylesheet HREF="/base/style.css" TYPE="text/css">
+<META http-equiv="Pragma" content="no-cache">
+<META HTTP-EQUIV="Content-Type" CONTENT="text/html; charset=iso-8859-1"> <!-- Style Sheet link and Meta data     -->
+    <TITLE>NETGEAR GS110TP</TITLE>     <!-- Netgear Page Title                 -->
+
+    <SCRIPT src="/base/js/browser.js" type="text/javascript"></SCRIPT>
+    <SCRIPT src="/base/js/rollover.js" type="text/javascript"></SCRIPT> 
+    <script type='text/javascript' language='JavaScript'>
+    function DisplayErrorMsg()
+    //******************************************************************************
+    //* Purpose: Display an input error message.
+    //* Return:  none
+    //******************************************************************************
+    {
+      alert(document.forms[0].err_msg.value);
+    }
+    function CheckError()
+    {
+      if (document.forms[0].err_flag.value == 1) 
+      {
+        DisplayErrorMsg();
+      }
+    }
+    function screen_refresh()
+    {
+      document.forms[0].submit();
+    }
+    function submit_rule(schedid)
+    {
+      document.forms[0].sched_id.value = schedid;
+      document.forms[0].click_sched.value = 0x10;
+      screen_refresh();
+    }
+    </script>
+  </HEAD>   
+<body onload="CheckError()">
+<!--form id="poeInterfaceConfiguration" method="get" name="frm"-->
+<FORM method="post" ACTION="/base/poe/poe_port_cfg.html">
+  <div class="mainBody mainContainer">
+	<INPUT TYPE="hidden" NAME="unit_no" SIZE="16" MAXLENGTH="15" VALUE="1">
+	<INPUT type="hidden" name="java_port" id="java_port" SIZE="16" MAXLENGTH="15" VALUE="">
+    <table class="detailsAreaContainer">
+      <tr>
+        <td class="font15Bold">PoE Port Configuration</td>
+      </tr>
+      <tr>
+        <td class="spacerHeight9"></td>
+      </tr>
+      <tr>
+        <td><table class="tableStyle">
+            <tr>
+              <td colspan="3"><script>tbhdr('PoE Port Configuration','poePortConfiguration')</script></td>
+            </tr>
+            <tr>
+              <td class="subSectionBodyDot">&nbsp;</td>
+              <td class="spacer100Percent paddingsubSectionBodyWide"><table class="tableStyle">
+                  <tr>
+                    <td class="padding4"><table class="tableStyle">
+                        <tr>
+                          <td class="spacer30Percent">
+                            <table class="tableStyle">
+                              <TR><script>createUnitNumbers(1,document.forms[0].unit_no.value);</script></TR>
+                            </table>
+                          </td>
+                          <td class="spacer55Percent">&nbsp;</td>
+                          <td class="spacer20Percent">
+                            <table class="tableStyle">
+                              <tr>
+                                <td class="font10Bold spacer15Percent whiteSpace">GO TO INTERFACE</td>
+                                <td>&nbsp;</td>
+                                <td><INPUT type="text" name="inputBox_interface1" class="input" id="inputBox_interface1" onKeyPress="enableImage('tbl1')" SIZE="4" VALUE=""></td>
+                                <td>&nbsp;</td>
+                                <td class="spacer10Percent"><a href="javascript:void(0)" onClick="goToSrch('tbl1','inputBox_interface1')"><img src="/base/images/Go_on.gif" title="Go" width="44" height="20"/></a></td>
+                              </tr>
+                            </table>
+                          <a href="javascript: void(0);"></a></td>
+                          <td class="spacer5Percent">&nbsp;</td>
+                        </tr>
+                    </table></td>
+                  </tr>
+                  <tr>
+                    <td class="spacer100Percent paddingsubSectionBodyWide"><table class="tableStyle" id="tbl1">
+                        <tr class="white10Bold">
+                          <td width="20" class="messageTableHeader spacer5Percent messageTableHeaderVerticalBorder">&nbsp;</td>
+                          <td width="35" class="messageTableHeaderBorder spacer10Percent messageTableHeaderVerticalBorder">Port</td>
+                          <td width="78" class="messageTableHeaderBorder spacer9Percent messageTableHeaderVerticalBorder">Admin Mode</td>
+                        
+                          <td width="78" class="messageTableHeaderBorder spacer9Percent messageTableHeaderVerticalBorder">Max Power</td>
+                          <td width="87" class="messageTableHeaderBorder spacer9Percent messageTableHeaderVerticalBorder">Priority Level</td>
+                        
+                          <td width="87" class="messageTableHeaderBorder spacer5Percent messageTableHeaderVerticalBorder">Detection Mode</td>
+                          <td width="35" class="messageTableHeaderBorder spacer9Percent messageTableHeaderVerticalBorder">Class</td>
+                          <td width="84" class="messageTableHeaderBorder spacer9Percent messageTableHeaderVerticalBorder">Timer Schedule</td>
+                          <td width="84" class="messageTableHeaderBorder spacer9Percent messageTableHeaderVerticalBorder">Output Voltage (Volt)</td>
+                          <td width="79" class="messageTableHeaderBorder spacer9Percent messageTableHeaderVerticalBorder">Output Current (mA)</td>
+                          <td width="93" class="messageTableHeaderBorder spacer9Percent messageTableHeaderVerticalBorder">Output Power (Watt)</td>
+                          <td width="87" class="messageTableHeaderBorder spacer9Percent messageTableHeaderVerticalBorder">Power Limit Type</td>
+                          <td width="69" class="messageTableHeaderBorder spacer9Percent messageTableHeaderVerticalBorder">Power Limit (mWatt)</td>
+                          <td width="58" class="messageTableHeaderBorder spacer9Percent messageTableHeaderVerticalBorder">Status</td>
+                        </tr>
+                        <TR id="editRow" class="font10">
+                          <TD class="cosTableHeader"><INPUT name="CBox_1" type="checkbox" align="center" onClick="ChangeAllRowsColor(this);editRow(this,'tbl1');enableImage1(this,'tbl1');" \ >
+                          </TD>
+                          <!-- Interface -->
+                          <td class="messageTableHeaderBorder white10Bold" id="unique"></td>
+                          <!-- Admin mode  -->
+                          <td class="messageTableHeaderBorder"><SELECT name="poeAdminMode" class="select" onChange="enableImage('tbl1')">
+                          <OPTION value="Blank" selected="selected" >
+                          <OPTION value="Enable" >Enable</option>
+                          <OPTION value="Disable" >Disable</option>
+                          </SELECT>
+                          </TD>  
+                          <!-- High Power -->      
+                        
+                          <!-- Max Power -->      
+                          <td class="messageTableHeaderBorder white10Bold" id="unique"></td>
+                          <!-- priority --> 
+                          <td class="messageTableHeaderBorder"><SELECT name="poePriority" class="select" onChange="enableImage('tbl1')">
+                          <OPTION value="Blank" selected="selected" >
+                          <OPTION value="High" >High</option>
+                          <OPTION value="Med" >Medium</option>
+                          <OPTION value="Low" >Low</option>
+                          </SELECT>
+                          </TD>  
+                          <!-- High Power Mode --> 
+                         
+                          <!-- detection mode --> 
+                          <td class="messageTableHeaderBorder"><SELECT name="poeDetectionMode" class="select" onChange="enableImage('tbl1')">
+                          <OPTION value="Blank" selected="selected" >
+                          <OPTION value="LegacyOnly" >Legacy Only</option>
+                          <OPTION value="IEEEOnly_2Point" >802.3af 2point Only</option>
+                          <OPTION value="IEEEOnly_4Point" >802.3af 4point Only</option>
+                          <OPTION value="Both_2Point" >802.3af 2point and Legacy</option>
+                          <OPTION value="Both_4Point" >802.3af 4point and Legacy</option>
+                          </SELECT>
+                          </TD>  
+                  
+                          <!-- Class -->
+                          <td class="messageTableHeaderBorder white10Bold" id="unique"></td>
+
+                          <!-- Timer Schedule -->
+                          <td class="messageTableHeaderBorder"><SELECT class="select" name="poe_timer_ctrl_list" onChange="enableImage('tbl1')" SIZE="1">
+<OPTION class="selectfield" value="0" SELECTED>
+<OPTION class="selectfield" value="1">None</SELECT>
+                          </td>
+							  
+                          <!-- Output voltage -->
+                          <td class="messageTableHeaderBorder white10Bold" id="unique"></td>
+                                        
+                          <!-- output current -->      
+                          <td class="messageTableHeaderBorder white10Bold" id="unique"></td>
+
+                          <!-- output Power -->      
+                          <td class="messageTableHeaderBorder white10Bold" id="unique"></td>
+
+                          <!-- power limit type --> 
+                          <td class="messageTableHeaderBorder"><SELECT name="poePowerLimitType" class="select" onChange="enableImage('tbl1')">
+                          <OPTION value="Blank" selected="selected" >
+
+                          <OPTION value="Class" >Class</option>
+                          <OPTION value="User" >User</option>
+                          <OPTION value="None" >None</option>
+                          </SELECT>
+                          </TD>  
+ 
+                          <!-- Power Limit -->      
+                          <td class="messageTableHeaderBorder"><INPUT name="poePowerLimit" class="input" type="text" onmousedown="enableImage('tbl1')" onKeyPress="enableImage('tbl1')" SIZE="5" MAXLENGTH="6" VALUE="">
+                          </td>
+
+                          <!-- Status -->      
+                          <td class="messageTableHeaderBorder white10Bold" id="unique"></td>
+                       </TR>
+                        
+                       
+                       <TR class="font10"><td class="cosMessageTableGrey messageTableHeaderVerticalBorder"><input type="checkbox" name="CBox_1" value="checkbox" onClick="ChangeRowColor1(this);editRow(this,'tbl1');enableImage1(this,'tbl1')"/></td><TD CLASS="messageTableGreyBorder messageTableHeaderVerticalBorder font10" >g1</TD><TD CLASS="messageTableGreyBorder messageTableHeaderVerticalBorder font10" >Enable</TD><TD CLASS="messageTableGreyBorder messageTableHeaderVerticalBorder font10" >16.2</TD><TD CLASS="messageTableGreyBorder messageTableHeaderVerticalBorder font10" >Low</TD><TD CLASS="messageTableGreyBorder messageTableHeaderVerticalBorder font10" >802.3af 4point Only</TD><TD CLASS="messageTableGreyBorder messageTableHeaderVerticalBorder font10" >0</TD><TD CLASS="messageTableGreyBorder messageTableHeaderVerticalBorder font10" >None</TD><TD CLASS="messageTableGreyBorder messageTableHeaderVerticalBorder font10" >0</TD><TD CLASS="messageTableGreyBorder messageTableHeaderVerticalBorder font10" >0</TD><TD CLASS="messageTableGreyBorder messageTableHeaderVerticalBorder font10" >0.000</TD><TD CLASS="messageTableGreyBorder messageTableHeaderVerticalBorder font10" >Class</TD><TD CLASS="messageTableGreyBorder messageTableHeaderVerticalBorder font10" >15400</TD><TD CLASS="messageTableGreyBorder messageTableHeaderVerticalBorder font10"  nowrap>Searching</TD></TR>
+                       
+                       <TR class="font10"><td class="cosMessageTableWhite messageTableHeaderVerticalBorder"><input type="checkbox" name="CBox_1" value="checkbox" onClick="ChangeRowColor1(this);editRow(this,'tbl1');enableImage1(this,'tbl1')"/></td><TD CLASS="messageTableWhiteBorder messageTableHeaderVerticalBorder font10" >g2</TD><TD CLASS="messageTableWhiteBorder messageTableHeaderVerticalBorder font10" >Enable</TD><TD CLASS="messageTableWhiteBorder messageTableHeaderVerticalBorder font10" >16.2</TD><TD CLASS="messageTableWhiteBorder messageTableHeaderVerticalBorder font10" >Low</TD><TD CLASS="messageTableWhiteBorder messageTableHeaderVerticalBorder font10" >802.3af 4point Only</TD><TD CLASS="messageTableWhiteBorder messageTableHeaderVerticalBorder font10" >0</TD><TD CLASS="messageTableWhiteBorder messageTableHeaderVerticalBorder font10" >None</TD><TD CLASS="messageTableWhiteBorder messageTableHeaderVerticalBorder font10" >0</TD><TD CLASS="messageTableWhiteBorder messageTableHeaderVerticalBorder font10" >0</TD><TD CLASS="messageTableWhiteBorder messageTableHeaderVerticalBorder font10" >0.000</TD><TD CLASS="messageTableWhiteBorder messageTableHeaderVerticalBorder font10" >Class</TD><TD CLASS="messageTableWhiteBorder messageTableHeaderVerticalBorder font10" >15400</TD><TD CLASS="messageTableWhiteBorder messageTableHeaderVerticalBorder font10"  nowrap>Searching</TD></TR>
+                       
+                       <TR class="font10"><td class="cosMessageTableGrey messageTableHeaderVerticalBorder"><input type="checkbox" name="CBox_1" value="checkbox" onClick="ChangeRowColor1(this);editRow(this,'tbl1');enableImage1(this,'tbl1')"/></td><TD CLASS="messageTableGreyBorder messageTableHeaderVerticalBorder font10" >g3</TD><TD CLASS="messageTableGreyBorder messageTableHeaderVerticalBorder font10" >Enable</TD><TD CLASS="messageTableGreyBorder messageTableHeaderVerticalBorder font10" >16.2</TD><TD CLASS="messageTableGreyBorder messageTableHeaderVerticalBorder font10" >Low</TD><TD CLASS="messageTableGreyBorder messageTableHeaderVerticalBorder font10" >802.3af 4point Only</TD><TD CLASS="messageTableGreyBorder messageTableHeaderVerticalBorder font10" >0</TD><TD CLASS="messageTableGreyBorder messageTableHeaderVerticalBorder font10" >None</TD><TD CLASS="messageTableGreyBorder messageTableHeaderVerticalBorder font10" >0</TD><TD CLASS="messageTableGreyBorder messageTableHeaderVerticalBorder font10" >0</TD><TD CLASS="messageTableGreyBorder messageTableHeaderVerticalBorder font10" >0.000</TD><TD CLASS="messageTableGreyBorder messageTableHeaderVerticalBorder font10" >Class</TD><TD CLASS="messageTableGreyBorder messageTableHeaderVerticalBorder font10" >15400</TD><TD CLASS="messageTableGreyBorder messageTableHeaderVerticalBorder font10"  nowrap>Searching</TD></TR>
+                       
+                       <TR class="font10"><td class="cosMessageTableWhite messageTableHeaderVerticalBorder"><input type="checkbox" name="CBox_1" value="checkbox" onClick="ChangeRowColor1(this);editRow(this,'tbl1');enableImage1(this,'tbl1')"/></td><TD CLASS="messageTableWhiteBorder messageTableHeaderVerticalBorder font10" >g4</TD><TD CLASS="messageTableWhiteBorder messageTableHeaderVerticalBorder font10" >Enable</TD><TD CLASS="messageTableWhiteBorder messageTableHeaderVerticalBorder font10" >16.2</TD><TD CLASS="messageTableWhiteBorder messageTableHeaderVerticalBorder font10" >Low</TD><TD CLASS="messageTableWhiteBorder messageTableHeaderVerticalBorder font10" >802.3af 4point Only</TD><TD CLASS="messageTableWhiteBorder messageTableHeaderVerticalBorder font10" >0</TD><TD CLASS="messageTableWhiteBorder messageTableHeaderVerticalBorder font10" >None</TD><TD CLASS="messageTableWhiteBorder messageTableHeaderVerticalBorder font10" >0</TD><TD CLASS="messageTableWhiteBorder messageTableHeaderVerticalBorder font10" >0</TD><TD CLASS="messageTableWhiteBorder messageTableHeaderVerticalBorder font10" >0.000</TD><TD CLASS="messageTableWhiteBorder messageTableHeaderVerticalBorder font10" >Class</TD><TD CLASS="messageTableWhiteBorder messageTableHeaderVerticalBorder font10" >15400</TD><TD CLASS="messageTableWhiteBorder messageTableHeaderVerticalBorder font10"  nowrap>Searching</TD></TR>
+                       
+                       <TR class="font10"><td class="cosMessageTableGrey messageTableHeaderVerticalBorder"><input type="checkbox" name="CBox_1" value="checkbox" onClick="ChangeRowColor1(this);editRow(this,'tbl1');enableImage1(this,'tbl1')"/></td><TD CLASS="messageTableGreyBorder messageTableHeaderVerticalBorder font10" >g5</TD><TD CLASS="messageTableGreyBorder messageTableHeaderVerticalBorder font10" >Enable</TD><TD CLASS="messageTableGreyBorder messageTableHeaderVerticalBorder font10" >16.2</TD><TD CLASS="messageTableGreyBorder messageTableHeaderVerticalBorder font10" >Low</TD><TD CLASS="messageTableGreyBorder messageTableHeaderVerticalBorder font10" >802.3af 4point Only</TD><TD CLASS="messageTableGreyBorder messageTableHeaderVerticalBorder font10" >0</TD><TD CLASS="messageTableGreyBorder messageTableHeaderVerticalBorder font10" >None</TD><TD CLASS="messageTableGreyBorder messageTableHeaderVerticalBorder font10" >0</TD><TD CLASS="messageTableGreyBorder messageTableHeaderVerticalBorder font10" >0</TD><TD CLASS="messageTableGreyBorder messageTableHeaderVerticalBorder font10" >0.000</TD><TD CLASS="messageTableGreyBorder messageTableHeaderVerticalBorder font10" >Class</TD><TD CLASS="messageTableGreyBorder messageTableHeaderVerticalBorder font10" >15400</TD><TD CLASS="messageTableGreyBorder messageTableHeaderVerticalBorder font10"  nowrap>Searching</TD></TR>
+                       
+                       <TR class="font10"><td class="cosMessageTableWhite messageTableHeaderVerticalBorder"><input type="checkbox" name="CBox_1" value="checkbox" onClick="ChangeRowColor1(this);editRow(this,'tbl1');enableImage1(this,'tbl1')"/></td><TD CLASS="messageTableWhiteBorder messageTableHeaderVerticalBorder font10" >g6</TD><TD CLASS="messageTableWhiteBorder messageTableHeaderVerticalBorder font10" >Enable</TD><TD CLASS="messageTableWhiteBorder messageTableHeaderVerticalBorder font10" >16.2</TD><TD CLASS="messageTableWhiteBorder messageTableHeaderVerticalBorder font10" >Low</TD><TD CLASS="messageTableWhiteBorder messageTableHeaderVerticalBorder font10" >802.3af 4point Only</TD><TD CLASS="messageTableWhiteBorder messageTableHeaderVerticalBorder font10" >0</TD><TD CLASS="messageTableWhiteBorder messageTableHeaderVerticalBorder font10" >None</TD><TD CLASS="messageTableWhiteBorder messageTableHeaderVerticalBorder font10" >0</TD><TD CLASS="messageTableWhiteBorder messageTableHeaderVerticalBorder font10" >0</TD><TD CLASS="messageTableWhiteBorder messageTableHeaderVerticalBorder font10" >0.000</TD><TD CLASS="messageTableWhiteBorder messageTableHeaderVerticalBorder font10" >Class</TD><TD CLASS="messageTableWhiteBorder messageTableHeaderVerticalBorder font10" >15400</TD><TD CLASS="messageTableWhiteBorder messageTableHeaderVerticalBorder font10"  nowrap>Searching</TD></TR>
+                       
+                       <TR class="font10"><td class="cosMessageTableGrey messageTableHeaderVerticalBorder"><input type="checkbox" name="CBox_1" value="checkbox" onClick="ChangeRowColor1(this);editRow(this,'tbl1');enableImage1(this,'tbl1')"/></td><TD CLASS="messageTableGreyBorder messageTableHeaderVerticalBorder font10" >g7</TD><TD CLASS="messageTableGreyBorder messageTableHeaderVerticalBorder font10" >Enable</TD><TD CLASS="messageTableGreyBorder messageTableHeaderVerticalBorder font10" >16.2</TD><TD CLASS="messageTableGreyBorder messageTableHeaderVerticalBorder font10" >Low</TD><TD CLASS="messageTableGreyBorder messageTableHeaderVerticalBorder font10" >802.3af 4point Only</TD><TD CLASS="messageTableGreyBorder messageTableHeaderVerticalBorder font10" >0</TD><TD CLASS="messageTableGreyBorder messageTableHeaderVerticalBorder font10" >None</TD><TD CLASS="messageTableGreyBorder messageTableHeaderVerticalBorder font10" >0</TD><TD CLASS="messageTableGreyBorder messageTableHeaderVerticalBorder font10" >0</TD><TD CLASS="messageTableGreyBorder messageTableHeaderVerticalBorder font10" >0.000</TD><TD CLASS="messageTableGreyBorder messageTableHeaderVerticalBorder font10" >Class</TD><TD CLASS="messageTableGreyBorder messageTableHeaderVerticalBorder font10" >15400</TD><TD CLASS="messageTableGreyBorder messageTableHeaderVerticalBorder font10"  nowrap>Searching</TD></TR>
+                       
+                       <TR class="font10"><td class="cosMessageTableWhite messageTableHeaderVerticalBorder"><input type="checkbox" name="CBox_1" value="checkbox" onClick="ChangeRowColor1(this);editRow(this,'tbl1');enableImage1(this,'tbl1')"/></td><TD CLASS="messageTableWhiteBorder messageTableHeaderVerticalBorder font10" >g8</TD><TD CLASS="messageTableWhiteBorder messageTableHeaderVerticalBorder font10" >Enable</TD><TD CLASS="messageTableWhiteBorder messageTableHeaderVerticalBorder font10" >16.2</TD><TD CLASS="messageTableWhiteBorder messageTableHeaderVerticalBorder font10" >Low</TD><TD CLASS="messageTableWhiteBorder messageTableHeaderVerticalBorder font10" >802.3af 4point Only</TD><TD CLASS="messageTableWhiteBorder messageTableHeaderVerticalBorder font10" >0</TD><TD CLASS="messageTableWhiteBorder messageTableHeaderVerticalBorder font10" >None</TD><TD CLASS="messageTableWhiteBorder messageTableHeaderVerticalBorder font10" >0</TD><TD CLASS="messageTableWhiteBorder messageTableHeaderVerticalBorder font10" >0</TD><TD CLASS="messageTableWhiteBorder messageTableHeaderVerticalBorder font10" >0.000</TD><TD CLASS="messageTableWhiteBorder messageTableHeaderVerticalBorder font10" >Class</TD><TD CLASS="messageTableWhiteBorder messageTableHeaderVerticalBorder font10" >15400</TD><TD CLASS="messageTableWhiteBorder messageTableHeaderVerticalBorder font10"  nowrap>Searching</TD></TR>
+                       
+                       
+                       
+                       
+                       
+                    </table>
+				    </td>
+                  </tr>
+                  <tr>
+                    <td class="padding4 leftNavBg messageTableHeaderVerticalTopBorder"><table class="tableStyle">
+                      <tr>
+                        <td class="spacer30Percent"><table class="tableStyle">
+							<TR><script>createUnitNumbers(1,document.forms[0].unit_no.value);</script></TR>
+                        </table></td>
+                        <td class="spacer55Percent">&nbsp;</td>
+                        <td class="spacer20Percent"><table class="tableStyle">
+                            <tr>
+                              <td class="font10Bold spacer15Percent whiteSpace">GO TO INTERFACE</td>
+                              <td>&nbsp;</td>
+                              <td><INPUT type="text" name="inputBox_interface2" class="input" id="inputBox_interface2" onKeyPress="enableImage('tbl1')" SIZE="4" VALUE=""></td>
+                              <td>&nbsp;</td>
+                              <td class="spacer10Percent"><a href="javascript:void(0)" onClick="goToSrch('tbl1','inputBox_interface2')"><img src="/base/images/Go_on.gif" title="Go" width="44" height="20" /></a></td>
+                            </tr>
+                          </table>
+                          <a href="javascript: void(0);"></a></td>
+                        <td class="spacer5Percent">&nbsp;</td>
+                      </tr>
+                    </table></td>
+                  </tr>
+              </table></td>
+              <td class="subSectionBodyDotRight">&nbsp;</td>
+            </tr>
+            <tr>
+              <td colspan="3" class="subSectionBottom">&nbsp;</td>
+            </tr>
+        </table></td>
+      </tr>
+    </table>
+  </div>
+ <script>
+   var str =CreateEditblBtns('Cancel','onCancel()','btn_Cancel');
+   str+=CreateEditblBtns('Refresh',' refreshform()','btn_Refresh','','on')
+   str+=CreateEditblBtns('Apply','submitMultipleConf(\'tbl1\')','btn_Apply')
+   PaintButtons(str);
+   enableJavaPort('tbl1','java_port');
+ </script>
+
+<INPUT TYPE="hidden" NAME="err_flag" SIZE="16" MAXLENGTH="15" VALUE="0">
+<INPUT TYPE="hidden" NAME="err_msg" SIZE="80" MAXLENGTH="79" VALUE="">
+<INPUT TYPE="hidden" NAME="multiple_ports" SIZE="4" MAXLENGTH="3" VALUE="0">
+<INPUT TYPE="hidden" name="selectedPorts" id="selectedPorts" SIZE="2700" MAXLENGTH="2699" VALUE="">
+<INPUT TYPE="hidden" id="submt" NAME="submt" SIZE="16" MAXLENGTH="15" VALUE="">
+<INPUT TYPE="hidden" id="refrsh" NAME="refrsh" SIZE="16" MAXLENGTH="15" VALUE="">
+<INPUT TYPE="hidden" id="click_sched" NAME="click_sched" SIZE="16" MAXLENGTH="15" VALUE="">
+<INPUT TYPE="hidden" id="sched_id" NAME="sched_id" SIZE="16" MAXLENGTH="15" VALUE="">
+
+</FORM>
+</body>
+</html>
+

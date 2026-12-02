@@ -1,0 +1,123 @@
+
+
+<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.0 Transitional//EN">
+<HTML>
+  <HEAD>
+    <LINK REL=stylesheet HREF="/base/style.css" TYPE="text/css">
+<META http-equiv="Pragma" content="no-cache">
+<META HTTP-EQUIV="Content-Type" CONTENT="text/html; charset=iso-8859-1"> <!-- Style Sheet link and Meta data     -->
+    <TITLE>NETGEAR GS110TP</TITLE>     <!-- Netgear Page Title                 -->
+
+    <SCRIPT src="/base/js/browser.js" type="text/javascript"></SCRIPT>
+    <SCRIPT src="/base/js/rollover.js" type="text/javascript"></SCRIPT>
+  <script type='text/javascript' language='JavaScript'>
+function DisplayErrorMsg()
+  //******************************************************************************
+  //* Purpose: Display an input error message.
+  //* Return:  none
+  //******************************************************************************
+  {
+      alert(document.forms[0].err_msg.value);
+  }
+
+  function CheckError()
+  {
+     if (document.forms[0].err_flag.value == 1) {
+        DisplayErrorMsg();
+     }
+  }
+  function screen_refresh()
+  {
+     document.forms[0].submit();
+  }
+  </script>  
+</HEAD>    
+<body onload="CheckError()">
+<FORM method="post" ACTION="/base/poe/poe_cfg.html">
+  <div class="mainBody mainContainer">
+    <table class="detailsContainer">
+      <tr>
+        <td class="font15Bold">PoE Configuration</td>
+      </tr>
+      <tr>
+        <td class="spacerHeight9"></td>
+      </tr>
+      <tr>
+        <td>
+          <table class="tableStyle">
+            <tr>
+              <td colspan="3"><script>tbhdr('PoE Configuration','poeConfiguration')</script></td>
+            </tr>
+            <tr>
+              <td class="subSectionBodyDot">&nbsp;</td>
+              <td class="spacer100Percent paddingsubSectionBodyNone">
+                <table class="tableStyle">
+                  <tr>
+                    <td class="font10Bold spacer40Percent">Power Status</TD>
+                    <td class="spacer58Percent font10">
+				    On</td>
+                  </tr>
+                  <tr>
+                    <td class="font10Bold padding4Top">Nominal Power</TD>
+                    <td class="padding4Top font10">
+                     46 Watt
+					  </td>
+                  </tr>
+                  <tr>
+                    <td class="font10Bold padding4Top">Threshold Power</TD>
+                    <td class="padding4Top font10">
+                     39 Watt
+					  </td>
+                  </tr>
+                  <tr>
+                    <td class="font10Bold padding4Top">Consumed Power</TD>
+                    <td class="padding4Top font10">
+                    0.0 Watt
+					  </td>
+                  </tr>
+
+                  <tr>
+                    <td class="font10Bold padding4Top">Traps</td>
+                      <td class="padding4Top"><table class="tableStyle"><tr class="font10">
+                      <td class="spacer5Percent">
+                       <INPUT name="poeTraps" type="radio" value="Disable" checked="checked" onClick="enableImage()" CHECKED>
+                      </td>
+                      <td class="spacer20Percent">Disable</td>
+                      <td class="spacer2Percent">
+                        <INPUT name="poeTraps" type="radio" value="Enable" onClick="enableImage()" >
+                      </td>
+                      <td class="spacer70ercent">Enable</td></tr>
+                      </table> 
+                    </td>
+                  </tr>
+                </table>
+              </td>
+              <td class="subSectionBodyDotRight">&nbsp;</td>
+            </tr>
+            <tr>
+              <td colspan="3" class="subSectionBottom">&nbsp;</td>
+            </tr>
+          </table>
+        </td>
+      </tr>
+    </table>
+  </div>
+  <script>
+    var str=CreateEditblBtns('Cancel','onCancel()','btn_Cancel');
+    str+=CreateEditblBtns('Refresh',' refresh()','btn_Refresh','','on')
+    str+=CreateEditblBtns('Apply','submitform()','btn_Apply')
+    PaintButtons(str);
+  </script>
+
+<INPUT TYPE="hidden" NAME="err_flag" SIZE="16" MAXLENGTH="15" VALUE="0">
+<INPUT TYPE="hidden" NAME="err_msg" SIZE="80" MAXLENGTH="79" VALUE="">
+<INPUT TYPE="hidden" NAME="unit_no" SIZE="80" MAXLENGTH="79" VALUE="1">
+
+<INPUT TYPE="hidden" id="submt" NAME="submt" SIZE="16" MAXLENGTH="15" VALUE="">
+<INPUT TYPE="hidden" id="cncel" NAME="cncel" SIZE="16" MAXLENGTH="15" VALUE="">
+<INPUT TYPE="hidden" id="refrsh" NAME="refrsh" SIZE="16" MAXLENGTH="15" VALUE="">
+
+</FORM>
+</body>
+</html>
+
