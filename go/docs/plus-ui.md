@@ -132,5 +132,12 @@ capture has hit repeatedly stays full longer than one idle session would.
 
 A switch that has leaked sessions answers `Maximum sessions reached, try after
 some time.` instead of the page. A capture tool that dies without logging out
-leaves a slot behind, so there is nothing to do but stop touching the switch and
-let them time out.
+leaves a slot behind, and there is no request that ends another manager's
+session.
+
+Waiting does not reliably clear it: after one burst of abandoned captures the
+test unit still refused logins twenty minutes later, with attempts several
+minutes apart, so either the idle timeout is longer than the documented five
+minutes or the attempts themselves keep the table from draining. A power cycle
+is the reliable reset. Treat the session table as a resource to be released:
+log out, and run one capture at a time.
