@@ -116,10 +116,65 @@ On a GS108Ev3 at firmware `2.00.09`, through this CLI:
 | password change, re-login with the new password, roll back | applied and rolled back |
 | `setpvid` in port-based mode | refused locally, no request sent |
 | `vlans` in port-based mode | reported "no 802.1Q VLANs (VLAN mode: port-based)" |
+| `plus login` shell: `set`/`compare`/`commit` of one port-speed change | applied, read back, candidate clean |
 
 The test unit is in port-based VLAN mode, so the 802.1Q PVID, VLAN add/delete
 and membership writes have not been exercised on hardware. Enabling 802.1Q
 erases the port-based configuration, so the driver never does it implicitly.
+
+## Configuration shell
+
+`plus login` holds one session for a whole editing period. The firmware has no
+candidate configuration of its own, so the staging lives in the client: the
+shell reads the switch once, edits a copy in memory, diffs it against that
+read, and posts only the difference on `commit`. Two things fall out of that
+design:
+
+- a session opened at login is the session that commits, so the write is never
+  competing with a second manager rendered page from a fresh command;
+- nothing is posted until the diff has been printed, and a commit that touches
+  VLAN 1 or the VLAN mode needs the whole word `yes`.
+
+```
+vlan mode  port-based | 8021q
+vlan <vid> tagged <ports>
+vlan <vid> untagged <ports>
+vlan <vid> removed <ports>
+pvid <port> <vid>
+interface <port> speed auto | disable | 10m-half | 10m-full | 100m-half | 100m-full
+interface <port> flow enable | disable
+mirror destination <port>
+mirror source <ports>
+```
+
+Verbs are `set`, `delete`, `edit` (a subtree), `up`/`top`, `show`, `compare`,
+`commit`, `discard`, `export`, `load`, `run`, `save`, `exit`. Ports take `g1`,
+`g1-g4` and `g1,g3-g5`.
+
+`commit` applies in dependency order: the VLAN mode first (the firmware erases
+the VLAN table when it changes, so VLANs are re-created afterwards rather than
+compared against a table that is about to vanish), then VLAN creates,
+membership, PVIDs, VLAN deletes, port settings, mirroring. Deletes come after
+PVIDs so a port can leave a VLAN in the same commit that removes the VLAN.
+
+Two limits are stated by the tool instead of being worked around:
+
+- `set vlan <vid> name <name>` is refused: `AddVLAN` on this firmware has no
+  name field and the page generates one. Names are a 5.4 feature.
+- over NSDP, `set vlan mode` and `set interface ... speed|flow` report
+  `ErrUnsupported` and name `--transport web`. The mode TLV has no verified
+  write, and nothing in the protocol forces a port's speed.
+
+`save` prints that there is nothing to save. Unlike ProSAFE 5.4, where
+`commit` is the running config and `save` writes flash, the Plus firmware
+persists each applied change immediately.
+
+`show running` re-reads the device and leaves the candidate alone, so a drift
+caused by another manager shows up as a change that would revert it. `export`
+writes the candidate as `set` lines; `load` replays that file into the
+candidate without committing. Defaults are omitted from the export (PVID 1,
+speed auto, mirroring off), so the file is a starting point for another switch
+rather than a dump of every port.
 
 ## Session behaviour
 

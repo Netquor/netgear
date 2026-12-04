@@ -20,6 +20,7 @@ import (
 	"text/tabwriter"
 	"time"
 
+	"github.com/Netquor/netgear/go/internal/detect"
 	"github.com/Netquor/netgear/go/internal/discover"
 	"github.com/Netquor/netgear/go/internal/manifest"
 	"github.com/Netquor/netgear/go/internal/prosafe"
@@ -144,11 +145,45 @@ func (c *connFlags) driver(ctx context.Context) (*prosafe.Driver, error) {
 		return nil, err
 	}
 	if err := sess.Login(ctx); err != nil {
-		return nil, err
+		return nil, c.wrongFamilyHint(ctx, err)
 	}
 	d := prosafe.New(sess)
 	d.Verify = !c.noVerify
 	return d, nil
+}
+
+// wrongFamilyHint explains the most common login failure on this command path.
+// A Plus switch closes the connection instead of answering 404 for
+// /base/main_login.html, so the ProSAFE login surfaces as a bare "EOF" that
+// reads like a network fault. One unauthenticated request to the root page
+// tells the two apart, and only runs when the failure was at that level.
+func (c *connFlags) wrongFamilyHint(ctx context.Context, err error) error {
+	if !looksLikeTransportDrop(err) {
+		return err
+	}
+	res, perr := detect.Probe(ctx, c.host, detect.Options{Timeout: c.timeout, Insecure: c.insecure})
+	if perr != nil || res.Family != detect.Plus {
+		return err
+	}
+	return fmt.Errorf("%w\n\nthis address answers the Plus family, not ProSAFE 5.4.\n"+
+		"use the plus commands instead:\n  netgear-cli plus info --host %s\n  netgear-cli plus login %s",
+		err, c.host, c.host)
+}
+
+// looksLikeTransportDrop reports whether the error is the connection ending
+// rather than the switch rejecting the credentials. Only that kind of failure
+// is worth a second request.
+func looksLikeTransportDrop(err error) bool {
+	if errors.Is(err, io.EOF) {
+		return true
+	}
+	msg := strings.ToLower(err.Error())
+	for _, marker := range []string{"eof", "connection reset", "broken pipe", "connection refused"} {
+		if strings.Contains(msg, marker) {
+			return true
+		}
+	}
+	return false
 }
 
 func (c *connFlags) logger() func(string, ...any) {

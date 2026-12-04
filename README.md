@@ -38,7 +38,20 @@ $ netgear-cli discover                         # NSDP broadcast on the local seg
 $ export NETGEAR_PASSWORD=...
 $ netgear-cli plus ports --host 192.0.2.10
 $ netgear-cli plus setport --host 192.0.2.10 --port g3 --speed 100m-full
+$ netgear-cli plus login 192.0.2.10            # staged shell: set, compare, commit
 $ netgear-cli serve --listen 127.0.0.1:8080 --switch core=192.0.2.10 --token "$TOKEN"
+```
+
+The shell is the friendly way in on the Plus models. It keeps one session open,
+stages edits in memory, prints the writes `commit` would post, and applies only
+those — which also avoids the firmware's habit of dropping a write when a
+second manager renders a page in between:
+
+```console
+gs108ev3(config)# set vlan 10 tagged g8
+gs108ev3(config)# set pvid g1 10
+gs108ev3(config)# compare
+gs108ev3(config)# commit
 ```
 
 From a checkout, build it into place instead with

@@ -230,6 +230,30 @@ var speedNames = map[int]string{
 var flowIDs = map[string]int{"": 0, "enable": 1, "disable": 2}
 var flowNames = map[int]string{0: "", 1: "Enable", 2: "Disable"}
 
+// SpeedName and FlowName turn the ids a page carries into the labels it shows.
+// The zero value is "not set", which means the form leaves that column alone.
+func SpeedName(id int) string { return speedNames[id] }
+
+// FlowName turns a flow control id into its label.
+func FlowName(id int) string { return flowNames[id] }
+
+// SpeedID and FlowID accept the words the commands take. They report false for
+// an unknown word and for the blank setting, which cannot be posted.
+func SpeedID(name string) (int, bool) {
+	id, ok := speedIDs[strings.ToLower(strings.TrimSpace(name))]
+	return id, ok && id != 0
+}
+
+// FlowID is the flow control counterpart to SpeedID.
+func FlowID(name string) (int, bool) {
+	id, ok := flowIDs[strings.ToLower(strings.TrimSpace(name))]
+	return id, ok && id != 0
+}
+
+// PortName is the "g3" form of a port number, which is what the pages and the
+// commands use everywhere.
+func PortName(n int) string { return "g" + strconv.Itoa(n) }
+
 // PVID is one row of the port PVID table.
 type PVID struct {
 	Port string `json:"port"`
@@ -726,6 +750,27 @@ func (d *Driver) AddVLAN(ctx context.Context, id int) error {
 		}
 		return false, nil
 	})
+}
+
+// CreateVLAN adds a VLAN and sets its membership. The UI cannot do both in one
+// form, so this is a create followed by one membership write; a caller that
+// already has the membership gets the VLAN in its final shape without a second
+// read where the ports are all "none".
+func (d *Driver) CreateVLAN(ctx context.Context, id int, tagged, untagged []int) error {
+	if err := d.AddVLAN(ctx, id); err != nil {
+		return err
+	}
+	if len(tagged) == 0 && len(untagged) == 0 {
+		return nil
+	}
+	changes := make([]MemberChange, 0, len(tagged)+len(untagged))
+	for _, p := range untagged {
+		changes = append(changes, MemberChange{Port: PortName(p), State: MemberUntagged})
+	}
+	for _, p := range tagged {
+		changes = append(changes, MemberChange{Port: PortName(p), State: MemberTagged})
+	}
+	return d.SetMembers(ctx, id, changes)
 }
 
 // DeleteVLAN removes one 802.1Q VLAN.

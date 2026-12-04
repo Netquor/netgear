@@ -18,6 +18,7 @@ map of 163 pages of the ProSAFE UI. This tree is the Go rewrite.
 | REST proxy | working; `netgear-cli serve` |
 | ProSAFE 6.3 grid driver | page map verified, write encoder pending |
 | Plus family (web UI) | reads plus port speed, switch-admin mirroring, password and reboot, all verified on hardware |
+| Configuration shell | `plus login`: staged edits, `compare`, `commit`; verified on hardware |
 | Plus family (NSDP) | same reads, plus PVID/VLAN/mirroring writes and password; experimental, see below |
 | SNMP | not started |
 
@@ -144,6 +145,64 @@ while the change is still being staged makes the switch discard it. The page
 behaviour, the field encodings and what has been exercised on hardware are in
 [docs/plus-ui.md](docs/plus-ui.md).
 
+### Configuration shell
+
+`plus login` opens one session and keeps it open, stages edits in memory, and
+posts them only on `commit`. That suits this firmware: it drops a write when a
+second manager renders a page in between, and every flag command is a session
+of its own.
+
+```console
+$ netgear-cli plus login 192.0.2.10
+GS108Ev3  2.00.09  ·  8 ports · 802.1Q VLANs  ·  web
+gs108ev3(config)# set vlan 10 tagged g8
+gs108ev3(config)# set vlan 10 untagged g1-g3
+gs108ev3(config)# set pvid g1 10
+gs108ev3(config)# edit interface g3
+gs108ev3(config-if-g3)# speed 100m-full
+gs108ev3(config-if-g3)# top
+gs108ev3(config)# compare
++ vlan 10          tagged g8, untagged g1-g3
+  pvid g1          g1 1 -> 10
+  interface g3     speed Auto -> 100M Full
+3 changes
+gs108ev3(config)# commit
+Apply 3 changes? [y/N] y
+  create vlan 10
+  pvid g1
+  interface g3
+committed 3 changes
+```
+
+| Command | What it does |
+| --- | --- |
+| `set vlan <vid> tagged\|untagged\|removed <ports>` | stage membership; a new id is a new VLAN |
+| `set vlan mode port-based\|8021q` | stage a mode change; warns before the table is erased |
+| `set pvid <port> <vid>` | stage the untagged VLAN |
+| `set interface <port> speed\|flow <value>` | stage a forced speed or flow control |
+| `set mirror destination\|source ...` | stage mirroring |
+| `edit vlan <vid>` / `edit interface <port>` / `edit mirror` | enter a subtree; bare verbs inside it |
+| `delete vlan <vid>` / `delete pvid <port>` / `delete mirror` | stage a removal |
+| `show [candidate\|running\|changes\|ports\|vlans\|pvids\|mirror\|info]` | read the candidate or the device |
+| `compare` | the writes `commit` would post |
+| `commit [yes]` | apply, then re-read the switch |
+| `discard` | throw the candidate away |
+| `export [file]` / `load <file>` | the candidate as `set` lines, and replay |
+| `run <command>` | straight to the device: `info`, `stats`, `password`, `reboot` |
+| `save` | explains why there is nothing to save |
+
+A plan that touches VLAN 1 or changes the VLAN mode needs the whole word `yes`,
+because this firmware has no rollback and VLAN 1 carries the switch's own
+address. `commit` never runs from a script without that word.
+
+`plus login` also refuses an address that answers another family: one
+unauthenticated request to the root page names the interface, so a ProSAFE 5.4
+switch gets a pointer to `netgear-cli info` instead of a login attempt against
+the wrong path. The same check runs the other way: `info` against a Plus switch
+used to fail with a bare `EOF` (the firmware closes the connection instead of
+answering 404), and now says which command group to use. Detection lives in
+`internal/detect`.
+
 NSDP is a layer-2 protocol: it does not cross a router, so a switch reached
 through NAT needs `--transport web`. The protocol is documented in
 [docs/nsdp.md](docs/nsdp.md), including which parts have been verified against a
@@ -193,6 +252,8 @@ cmd/netgear-cli      command tree, serve
 internal/api         REST layer over a driver interface
 internal/discover    NSDP and SSDP probing, deduplication
 internal/nsdp        NSDP encoder, decoder and unicast client (discovery + writes)
+internal/conf        candidate configuration, diff and apply plan for the shell
+internal/detect      which UI family an address serves, from its root page
 internal/plus        Plus-family drivers: web UI and NSDP, behind one interface
 internal/webui       session, login, page fetch, form submit
 internal/prosafe     ProSAFE 5.4 pages: info, ports, PVID, VLAN membership

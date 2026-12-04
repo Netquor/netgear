@@ -30,6 +30,8 @@ func runPlus(ctx context.Context, args []string, stdout, stderr io.Writer) int {
 	case "-h", "--help", "help":
 		plusUsage(stdout)
 		return 0
+	case "login":
+		return runPlusLogin(ctx, rest, stdout, stderr)
 	}
 
 	fs := newFlagSet("plus "+sub, plusSummary(sub), "netgear-cli plus "+sub+" [flags]")
@@ -287,11 +289,13 @@ func runPlus(ctx context.Context, args []string, stdout, stderr io.Writer) int {
 
 func plusUsage(w io.Writer) {
 	fmt.Fprint(w, `Usage: netgear-cli plus <subcommand> --host ADDRESS [flags]
+       netgear-cli plus login <host> [password <pw>] [flags]
 
 Manage a Plus-family switch (GS108Ev3, GS108PEv3, GS305E, GS308E, ...) over
 either its web interface or NSDP, the protocol NETGEAR's own utility uses.
 
 Subcommands:
+  login                open a configuration shell against one switch
   info                 identity, IP configuration and firmware
   ports                link state per port
   stats                traffic counters per port
@@ -303,6 +307,15 @@ Subcommands:
   setmirror            enable or disable port mirroring
   password             change the administrator password
   reboot               restart the switch and wait for it to answer
+
+The shell stages edits in memory and posts them on commit, so one session
+does the whole job and nothing is written until it has been reviewed:
+
+  $ netgear-cli plus login 192.0.2.10
+  gs108ev3(config)# set vlan 10 tagged g8
+  gs108ev3(config)# set pvid g1 10
+  gs108ev3(config)# compare
+  gs108ev3(config)# commit
 
 Flags shared by every subcommand:
   --host ADDRESS       switch address (required)
@@ -317,6 +330,8 @@ Flags shared by every subcommand:
 
 func plusSummary(sub string) string {
 	switch sub {
+	case "login":
+		return "Open a configuration shell against one switch."
 	case "info":
 		return "Show a Plus switch's identity and IP configuration."
 	case "ports":

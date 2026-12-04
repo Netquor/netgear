@@ -10,6 +10,7 @@ import (
 	"fmt"
 	"net"
 	"net/url"
+	"sort"
 	"strings"
 	"time"
 
@@ -32,6 +33,23 @@ type Backend interface {
 	SetPVID(ctx context.Context, ports []string, vid int) error
 	SetPorts(ctx context.Context, ports []string, change PortChange) error
 	SetMirror(ctx context.Context, m Mirror) error
+	// VLANMode reports whether Advanced 802.1Q is on. In port-based mode the
+	// switch has no VLAN table to read and no PVID to write.
+	VLANMode(context.Context) (bool, error)
+	// SetVLANMode turns Advanced 802.1Q on or off. Turning it on erases the
+	// port-based configuration; nothing here does that implicitly.
+	SetVLANMode(ctx context.Context, enable bool) error
+	// Members returns one entry per port for a VLAN, including the ports that
+	// are not members.
+	Members(ctx context.Context, vlan int) ([]Member, error)
+	// SetMembers changes the named ports of one VLAN and leaves the rest as the
+	// page rendered them.
+	SetMembers(ctx context.Context, vlan int, changes []MemberChange) error
+	// CreateVLAN adds a VLAN with its membership in one call.
+	CreateVLAN(ctx context.Context, id int, tagged, untagged []int) error
+	// DeleteVLAN removes one VLAN. VLAN 1 is refused: it carries the
+	// management address.
+	DeleteVLAN(ctx context.Context, id int) error
 	ChangePassword(ctx context.Context, old, new string) error
 	Reboot(context.Context) error
 	Logout(context.Context) error
@@ -347,6 +365,98 @@ func (b *nsdpBackend) SetMirror(ctx context.Context, m Mirror) error {
 		mirror.Sources = sources
 	}
 	return b.client.SetMirror(ctx, mirror)
+}
+
+// VLANMode reports whether the switch groups ports with 802.1Q tags. The
+// extended mode is 802.1Q with the extra TLV set, so it counts as on.
+func (b *nsdpBackend) VLANMode(ctx context.Context) (bool, error) {
+	mode, err := b.client.VLANMode(ctx)
+	if err != nil {
+		return false, err
+	}
+	return mode == nsdp.VLAN8021Q || mode == nsdp.VLAN8021QExt, nil
+}
+
+// SetVLANMode is not available over NSDP. The mode TLV is readable and the
+// utility lists a ChangeVLANType operation, but no capture shows what a write
+// carries or whether it erases the table the way the web UI does.
+func (b *nsdpBackend) SetVLANMode(context.Context, bool) error {
+	return &ErrUnsupported{
+		Transport: "NSDP",
+		Operation: "change the VLAN mode",
+		Reason:    "the mode TLV has no verified write; use --transport web",
+	}
+}
+
+func (b *nsdpBackend) Members(ctx context.Context, vlan int) ([]Member, error) {
+	vlans, err := b.client.VLANs(ctx)
+	if err != nil {
+		return nil, err
+	}
+	ports, err := b.client.PortCount(ctx)
+	if err != nil {
+		return nil, err
+	}
+	tagged := map[int]bool{}
+	untagged := map[int]bool{}
+	for _, v := range vlans {
+		if v.ID != vlan {
+			continue
+		}
+		for _, p := range v.Tagged {
+			tagged[p] = true
+		}
+		for _, p := range v.Untagged {
+			untagged[p] = true
+		}
+	}
+	out := make([]Member, 0, ports)
+	for p := 1; p <= ports; p++ {
+		state := MemberNone
+		switch {
+		case tagged[p]:
+			state = MemberTagged
+		case untagged[p]:
+			state = MemberUntagged
+		}
+		out = append(out, Member{Port: PortName(p), State: state})
+	}
+	return out, nil
+}
+
+func (b *nsdpBackend) SetMembers(ctx context.Context, vlan int, changes []MemberChange) error {
+	cur, err := b.Members(ctx, vlan)
+	if err != nil {
+		return err
+	}
+	want := map[string]MemberState{}
+	for _, m := range cur {
+		want[m.Port] = m.State
+	}
+	for _, c := range changes {
+		want[c.Port] = c.State
+	}
+	var tagged, untagged []int
+	for port, state := range want {
+		n := portIndex(port)
+		switch state {
+		case MemberTagged:
+			tagged = append(tagged, n)
+		case MemberUntagged:
+			untagged = append(untagged, n)
+		}
+	}
+	sort.Ints(tagged)
+	sort.Ints(untagged)
+	return b.client.AddVLAN(ctx, vlan, tagged, untagged)
+}
+
+func (b *nsdpBackend) CreateVLAN(ctx context.Context, id int, tagged, untagged []int) error {
+	return b.client.AddVLAN(ctx, id, tagged, untagged)
+}
+
+func (b *nsdpBackend) DeleteVLAN(ctx context.Context, id int) error {
+	return b.client.DeleteVLAN(ctx, id)
 }
 
 func (b *nsdpBackend) ChangePassword(ctx context.Context, old, new string) error {
