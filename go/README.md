@@ -41,6 +41,17 @@ through a router.
 
 ## Build and run
 
+Install it on your `PATH`:
+
+```console
+$ go install github.com/Netquor/netgear/go/cmd/netgear-cli@latest
+$ export PATH="$PATH:$(go env GOPATH)/bin"   # if that directory is not on it already
+$ netgear-cli version
+```
+
+`go install ./cmd/netgear-cli` from a checkout does the same with the working
+tree. Otherwise build beside the source:
+
 ```console
 $ go test ./...
 $ go build -o netgear-cli ./cmd/netgear-cli

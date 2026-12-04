@@ -31,16 +31,20 @@ tries NSDP first.
 ## Quick start, Go CLI
 
 ```console
-$ cd go
-$ go test ./...
-$ go build -o netgear-cli ./cmd/netgear-cli
+$ go install github.com/Netquor/netgear/go/cmd/netgear-cli@latest
+$ export PATH="$PATH:$(go env GOPATH)/bin"
 
-$ ./netgear-cli discover                       # NSDP broadcast on the local segment
+$ netgear-cli discover                         # NSDP broadcast on the local segment
 $ export NETGEAR_PASSWORD=...
-$ ./netgear-cli plus ports --host 192.0.2.10
-$ ./netgear-cli plus setport --host 192.0.2.10 --port g3 --speed 100m-full
-$ ./netgear-cli serve --listen 127.0.0.1:8080 --switch core=192.0.2.10 --token "$TOKEN"
+$ netgear-cli plus ports --host 192.0.2.10
+$ netgear-cli plus setport --host 192.0.2.10 --port g3 --speed 100m-full
+$ netgear-cli serve --listen 127.0.0.1:8080 --switch core=192.0.2.10 --token "$TOKEN"
 ```
+
+From a checkout, build it into place instead with
+`cd go && go install ./cmd/netgear-cli`. Either way the binary lands in
+`$(go env GOPATH)/bin` unless `GOBIN` says otherwise; re-running the command is
+how you update it.
 
 `go/README.md` has the full command list, the REST endpoints and the driver
 layout. `go/docs/` documents each protocol: `prosafe-ui.md`, `plus-ui.md`,
