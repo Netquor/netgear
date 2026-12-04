@@ -218,3 +218,102 @@ func TestLoginArgsErrors(t *testing.T) {
 		}
 	}
 }
+
+// newPortBasedShell is the state that caused the first real failure: taking a
+// VLAN command on a switch with no VLAN table. Naming a member has to stage the
+// mode change too, and compare has to say what that erases.
+func newPortBasedShell(t *testing.T) (*shell, *bytes.Buffer, *bytes.Buffer) {
+	t.Helper()
+	c := conf.New(conf.ModePortBased, []string{"g1", "g2", "g3", "g4"})
+	c.Groups = [][]string{{"g1", "g2"}}
+	c.GroupsKnown = true
+	out, errw := &bytes.Buffer{}, &bytes.Buffer{}
+	return &shell{
+		ctx:       context.Background(),
+		running:   c,
+		candidate: c.Clone(),
+		in:        bufio.NewReader(strings.NewReader("")),
+		out:       out,
+		errOut:    errw,
+		name:      "testswitch",
+	}, out, errw
+}
+
+func TestShellVLANStagesModeChange(t *testing.T) {
+	sh, out, errw := newPortBasedShell(t)
+	sh.execute("set vlan 10 tagged g3")
+	sh.execute("compare")
+	if errw.Len() != 0 {
+		t.Fatalf("unexpected errors: %s", errw)
+	}
+	got := out.String()
+	for _, want := range []string{
+		"vlan mode        port-based -> 8021q",
+		"+ vlan 10          tagged g3",
+		"erases the 1 port-based group: g1-g2",
+	} {
+		if !strings.Contains(got, want) {
+			t.Errorf("compare output missing %q:\n%s", want, got)
+		}
+	}
+}
+
+func TestShellShowVLANsPortBased(t *testing.T) {
+	sh, out, errw := newPortBasedShell(t)
+	sh.execute("show vlans")
+	if errw.Len() != 0 {
+		t.Fatalf("unexpected errors: %s", errw)
+	}
+	got := out.String()
+	if !strings.Contains(got, "PORTS") || !strings.Contains(got, "g1-g2") {
+		t.Fatalf("show vlans missing the port-based group:\n%s", got)
+	}
+	if !strings.Contains(got, "erased if the switch moves to 802.1q") {
+		t.Fatalf("show vlans missing the warning:\n%s", got)
+	}
+}
+
+// A mode-only commit is risky on this firmware, so a piped run without the
+// word `yes` must not post anything.
+func TestShellCommitModeNeedsYes(t *testing.T) {
+	sh, out, errw := newPortBasedShell(t)
+	sh.execute("set vlan 10 tagged g3")
+	sh.execute("commit")
+	if errw.Len() != 0 {
+		t.Fatalf("unexpected errors: %s", errw)
+	}
+	if !strings.Contains(out.String(), "not applied") {
+		t.Fatalf("commit without `yes` applied a mode change:\n%s", out.String())
+	}
+	if sh.candidate.Mode != conf.Mode8021Q {
+		t.Fatal("refused commit dropped the staged mode change")
+	}
+}
+
+func TestShellClearIsQuietWhenPiped(t *testing.T) {
+	sh, out, errw := newTestShell(t)
+	sh.execute("clear")
+	if errw.Len() != 0 {
+		t.Fatalf("unexpected errors: %s", errw)
+	}
+	if out.Len() != 0 {
+		t.Fatalf("clear wrote %q when input is not a terminal", out.String())
+	}
+}
+
+// The firmware rejects a PVID for a VLAN the port is not a member of, so the
+// shell stages the untagged membership along with it. One command, one plan.
+func TestShellPVIDStagesMembership(t *testing.T) {
+	sh, out, errw := newTestShell(t)
+	sh.execute("set pvid g2 20")
+	sh.execute("compare")
+	if errw.Len() != 0 {
+		t.Fatalf("unexpected errors: %s", errw)
+	}
+	got := out.String()
+	for _, want := range []string{"+ vlan 20", "untagged g2", "pvid g2", "2 changes"} {
+		if !strings.Contains(got, want) {
+			t.Errorf("compare missing %q:\n%s", want, got)
+		}
+	}
+}

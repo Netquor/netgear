@@ -17,6 +17,7 @@ type fakeSwitch struct {
 	vlans   []plus.VLAN
 	members map[int][]plus.Member
 	mirror  plus.Mirror
+	groups  [][]string
 	writes  []string
 }
 
@@ -62,6 +63,12 @@ func (f *fakeSwitch) VLANModeName(context.Context) (string, error) {
 		return "802.1Q", nil
 	}
 	return "Port-based", nil
+}
+
+// PortBasedGroups makes the fake a plus.PortBasedReporter, which is the
+// capability Read uses to describe what a mode change would erase.
+func (f *fakeSwitch) PortBasedGroups(context.Context) ([][]string, error) {
+	return f.groups, nil
 }
 
 func (f *fakeSwitch) Members(_ context.Context, id int) ([]plus.Member, error) {
@@ -299,10 +306,12 @@ func TestDiffPVIDGrouping(t *testing.T) {
 		}
 	}
 	p := Diff(c, cand)
-	if len(p.Changes) != 1 {
-		t.Fatalf("Diff = %+v, want one grouped pvid change", p.Changes)
+	// Naming a PVID is also the act of joining that VLAN, so the plan creates
+	// the VLAN as an untagged member and then sets the port VLAN.
+	if len(p.Changes) != 2 || p.Changes[0].Kind != KindVLANAdd || p.Changes[1].Kind != KindPVID {
+		t.Fatalf("Diff = %+v, want a vlan-add then one grouped pvid change", p.Changes)
 	}
-	if got := p.Changes[0].Ports; len(got) != 2 || got[0] != "g1" || got[1] != "g2" {
+	if got := p.Changes[1].Ports; len(got) != 2 || got[0] != "g1" || got[1] != "g2" {
 		t.Fatalf("Ports = %v", got)
 	}
 }
@@ -408,5 +417,164 @@ func TestCompressPorts(t *testing.T) {
 		if got := CompressPorts(tt.in); got != tt.want {
 			t.Errorf("CompressPorts(%v) = %q, want %q", tt.in, got, tt.want)
 		}
+	}
+}
+
+// newPortBased is a switch in the state the mode rule is about: port-based
+// groups, no 802.1Q table.
+func newPortBased() *fakeSwitch {
+	f := newFake()
+	f.mode = "port-based"
+	f.vlans = nil
+	f.members = nil
+	f.groups = [][]string{{"g1", "g2", "g3", "g4", "g5", "g6", "g7", "g8"}}
+	return f
+}
+
+func TestReadPortBasedGroups(t *testing.T) {
+	c := readFake(t, newPortBased())
+	if c.Mode != ModePortBased {
+		t.Fatalf("Mode = %q", c.Mode)
+	}
+	if !c.GroupsKnown || len(c.Groups) != 1 || len(c.Groups[0]) != 8 {
+		t.Fatalf("Groups = %v (known %v)", c.Groups, c.GroupsKnown)
+	}
+	if got := strings.Join(c.SetLines(), "\n"); !strings.Contains(got, "# port-based groups: g1-g8") {
+		t.Fatalf("SetLines missing the group comment:\n%s", got)
+	}
+	if got := c.Summary(); !strings.Contains(got, "1 port-based group") {
+		t.Fatalf("Summary = %q", got)
+	}
+}
+
+// A VLAN on a switch with no VLAN table is the enabling act: naming a member
+// stages the mode change, and compare says what that erases.
+func TestSetMembershipFlipsPortBasedMode(t *testing.T) {
+	c := readFake(t, newPortBased())
+	cand := c.Clone()
+	if err := cand.SetMembership(10, plus.MemberTagged, []string{"g4"}); err != nil {
+		t.Fatal(err)
+	}
+	if cand.Mode != Mode8021Q {
+		t.Fatalf("Mode = %q, want the staged move to 8021q", cand.Mode)
+	}
+	p := Diff(c, cand)
+	if len(p.Changes) != 2 || p.Changes[0].Kind != KindMode || p.Changes[1].Kind != KindVLANAdd {
+		t.Fatalf("plan = %+v, want mode then vlan-add", p.Changes)
+	}
+	if len(p.Warnings) != 1 || !strings.Contains(p.Warnings[0], "erases the 1 port-based group: g1-g8") {
+		t.Fatalf("Warnings = %v", p.Warnings)
+	}
+}
+
+// Setting a PVID back to 1 is not a reason to erase the configuration.
+func TestSetPVIDOneDoesNotFlipMode(t *testing.T) {
+	c := readFake(t, newPortBased())
+	cand := c.Clone()
+	if err := cand.SetPVID("g1", 1); err != nil {
+		t.Fatal(err)
+	}
+	if cand.Mode != ModePortBased {
+		t.Fatalf("Mode = %q, want port-based untouched", cand.Mode)
+	}
+	if p := Diff(c, cand); !p.Empty() {
+		t.Fatalf("setting PVID 1 on a port already at 1 produced %+v", p.Changes)
+	}
+}
+
+// Setting a real PVID needs 802.1Q, so it stages the mode change too.
+func TestSetPVIDFlipsPortBasedMode(t *testing.T) {
+	c := readFake(t, newPortBased())
+	cand := c.Clone()
+	if err := cand.SetPVID("g3", 10); err != nil {
+		t.Fatal(err)
+	}
+	if cand.Mode != Mode8021Q {
+		t.Fatalf("Mode = %q, want 8021q", cand.Mode)
+	}
+}
+
+// Removing a member cannot need 802.1Q; staging a mode change for it would
+// erase a configuration to do nothing.
+func TestRemoveMembershipDoesNotFlipMode(t *testing.T) {
+	c := readFake(t, newPortBased())
+	cand := c.Clone()
+	if err := cand.SetMembership(10, plus.MemberNone, []string{"g1"}); err != nil {
+		t.Fatal(err)
+	}
+	if cand.Mode != ModePortBased {
+		t.Fatalf("Mode = %q, want port-based untouched", cand.Mode)
+	}
+}
+
+func TestValidatePortBasedWithVLANs(t *testing.T) {
+	c := readFake(t, newFake()) // 802.1Q, VLAN 1
+	cand := c.Clone()
+	if err := cand.SetVLANMode(ModePortBased); err != nil {
+		t.Fatal(err)
+	}
+	if err := cand.Validate(); err == nil {
+		t.Fatal("a port-based candidate with VLANs should be rejected before the write")
+	}
+	if err := c.Validate(); err != nil {
+		t.Fatalf("the untouched 802.1Q config should validate: %v", err)
+	}
+}
+
+func TestModeWarningTurningOff(t *testing.T) {
+	c := readFake(t, newFake())
+	c.VLANs[10] = map[string]plus.MemberState{"g8": plus.MemberTagged}
+	w := modeWarning(c)
+	if !strings.Contains(w, "erases the 2 802.1Q VLANs") {
+		t.Fatalf("warning = %q", w)
+	}
+}
+
+// Deleting a VLAN and moving its port away in the same commit must post the
+// PVID first: the firmware refuses to delete a VLAN that still carries one.
+func TestApplyOrderDeletesLast(t *testing.T) {
+	f := newFake()
+	f.vlans = append(f.vlans, plus.VLAN{ID: 10})
+	f.members[10] = []plus.Member{{Port: "g1", State: plus.MemberUntagged}}
+	f.pvids[0].PVID = 10
+	c := readFake(t, f)
+	cand := c.Clone()
+	if err := cand.SetPVID("g1", 1); err != nil {
+		t.Fatal(err)
+	}
+	if err := cand.DeleteVLAN(10); err != nil {
+		t.Fatal(err)
+	}
+	p := Diff(c, cand)
+	if err := p.Validate(); err != nil {
+		t.Fatalf("Validate = %v", err)
+	}
+	if err := p.Apply(context.Background(), f, nil); err != nil {
+		t.Fatal(err)
+	}
+	want := []string{"pvid g1=1", "delete 10"}
+	if strings.Join(f.writes, "|") != strings.Join(want, "|") {
+		t.Fatalf("writes = %v, want %v", f.writes, want)
+	}
+}
+
+// A PVID left pointing at a VLAN that is no longer configured is the state the
+// firmware rejects halfway through a commit, so it is caught before the write.
+func TestValidatePVIDWithoutVLAN(t *testing.T) {
+	c := readFake(t, newFake())
+	cand := c.Clone()
+	cand.PVIDs["g1"] = 77
+	if err := cand.Validate(); err == nil || !strings.Contains(err.Error(), "VLAN 77 is not configured") {
+		t.Fatalf("Validate = %v, want the missing-VLAN error", err)
+	}
+}
+
+func TestValidatePVIDNeedsMembership(t *testing.T) {
+	c := readFake(t, newFake())
+	cand := c.Clone()
+	cand.VLANs[77] = map[string]plus.MemberState{"g4": plus.MemberUntagged}
+	cand.PVIDs["g1"] = 77
+	if err := cand.Validate(); err == nil || !strings.Contains(err.Error(), "needs g1 in VLAN 77") {
+		t.Fatalf("Validate = %v, want the membership error", err)
 	}
 }

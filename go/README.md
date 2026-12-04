@@ -31,10 +31,11 @@ the network, so they are not yet advertised in the manifest.
 
 A GS108Ev3 running `2.00.09` was exercised end to end over its web interface:
 reads, port speed `Auto -> 100M full -> Auto`, port mirroring on and off, a
-password change with a re-login and a rollback, and a reboot that came back on
-the same address. That unit is in port-based VLAN mode, so the 802.1Q writes are
-still only covered by the fake switch. Details in
-[docs/plus-ui.md](docs/plus-ui.md).
+password change with a re-login and a rollback, a reboot that came back on
+the same address, and the configuration shell creating and deleting a VLAN,
+setting and clearing a PVID, and switching the unit from port-based to 802.1Q
+VLANs. That last test also established what the warning is for: the mode change
+erases the port-based groups. Details in [docs/plus-ui.md](docs/plus-ui.md).
 
 The NSDP client has been exercised against a simulated switch only: it is a
 layer-2 protocol, and the switches available for testing were reachable only
@@ -178,7 +179,7 @@ committed 3 changes
 | --- | --- |
 | `set vlan <vid> tagged\|untagged\|removed <ports>` | stage membership; a new id is a new VLAN |
 | `set vlan mode port-based\|8021q` | stage a mode change; warns before the table is erased |
-| `set pvid <port> <vid>` | stage the untagged VLAN |
+| `set pvid <port> <vid>` | stage the untagged VLAN; the port joins that VLAN untagged too |
 | `set interface <port> speed\|flow <value>` | stage a forced speed or flow control |
 | `set mirror destination\|source ...` | stage mirroring |
 | `edit vlan <vid>` / `edit interface <port>` / `edit mirror` | enter a subtree; bare verbs inside it |
@@ -190,10 +191,23 @@ committed 3 changes
 | `export [file]` / `load <file>` | the candidate as `set` lines, and replay |
 | `run <command>` | straight to the device: `info`, `stats`, `password`, `reboot` |
 | `save` | explains why there is nothing to save |
+| `clear` / `cls` | clear the screen |
 
 A plan that touches VLAN 1 or changes the VLAN mode needs the whole word `yes`,
 because this firmware has no rollback and VLAN 1 carries the switch's own
 address. `commit` never runs from a script without that word.
+
+Two rules come from the firmware rather than from taste:
+
+- `set vlan` and `set pvid` on a port-based switch stage the move to 802.1Q,
+  because this firmware has no VLANs otherwise. `compare` prints the mode line
+  and the port-based groups the move erases, so nothing is lost silently.
+- `set pvid` also stages the port as an untagged member of that VLAN. The
+  firmware refuses a PVID otherwise (`Port 7 is not a member of VLAN 80!`).
+
+`commit` applies the diff in dependency order and stops at the first failure,
+then re-reads the switch so `compare` afterwards shows what is still staged
+instead of replaying the writes that already landed.
 
 `plus login` also refuses an address that answers another family: one
 unauthenticated request to the root page names the interface, so a ProSAFE 5.4

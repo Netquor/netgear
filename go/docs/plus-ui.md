@@ -47,6 +47,14 @@ Every page renders a hidden `hash`. A write posts the form fields plus `hash`.
 A stale or missing hash makes the switch answer with an ordinary page and ignore
 the write.
 
+`hash` is not the only hidden field that matters. The Add-VLAN form answers a
+post carrying `ADD_VLANID`, `vlanNum` and `hash` with an ordinary page and an
+empty `err_msg`, and then never creates the VLAN; the same post with the page's
+empty `hiddVlan` field creates it. The field is not read by anything visible,
+but the firmware's handler requires it. So the driver copies every hidden input
+from the page before overlaying its own values, which is what a browser submits,
+rather than maintaining a list of the fields each handler happens to need.
+
 A successful write is acknowledged with an HTML page whose body is
 `Please wait...`, an empty `err_msg`, and a script that reloads the current page
 after 100 ms. Failures come back on the same page with `err_msg` filled in, so
@@ -97,6 +105,10 @@ table and prints the port's original value so it can be put back.
   It only works in Advanced 802.1Q mode; in port-based mode the switch answers
   `The VLAN type is invalid ...` and the driver refuses locally instead of
   posting.
+* `8021qCf.cgi`: `status` is `Enable` or `Disable`, `ACTION` is `Add` or
+  `Delete`, an add carries `ADD_VLANID=<vid>`, a delete carries the row's
+  `vlanckN=<vid>`, and both need the page's empty `hiddVlan` field. VLAN 1
+  cannot be added or deleted.
 * `8021qMembe.htm`: `hiddenMem` is one character per port, `1` untagged,
   `2` tagged, `3` removed, applied to the selected VLAN.
 * `mirror.htm`: `hiddenMem=1` marks a source port, `mirroring` is `0` Enable or
@@ -117,10 +129,17 @@ On a GS108Ev3 at firmware `2.00.09`, through this CLI:
 | `setpvid` in port-based mode | refused locally, no request sent |
 | `vlans` in port-based mode | reported "no 802.1Q VLANs (VLAN mode: port-based)" |
 | `plus login` shell: `set`/`compare`/`commit` of one port-speed change | applied, read back, candidate clean |
+| VLAN create with tagged membership, read back, delete | applied, read back, removed |
+| `set pvid g7 80` (VLAN create + untagged member + PVID), then back to 1 | applied, read back, rolled back |
+| PVID for a VLAN the port is not a member of | refused by the firmware (`Port 7 is not a member of VLAN 80!`); the shell now stages the membership with the PVID |
+| switching port-based to 802.1Q | applied; port-based groups erased as warned |
 
-The test unit is in port-based VLAN mode, so the 802.1Q PVID, VLAN add/delete
-and membership writes have not been exercised on hardware. Enabling 802.1Q
-erases the port-based configuration, so the driver never does it implicitly.
+The unit reached this state by enabling 802.1Q during a test, so the VLAN
+add/delete and PVID writes above are hardware-verified. The mode switch itself
+erased the port-based groups, which is why the shell now reads those groups
+first and names them in the `commit` warning. Nothing on the switch gets lost
+silently: every port stays an untagged member of VLAN 1 with PVID 1, which is
+the same connectivity the single default group had.
 
 ## Configuration shell
 
@@ -155,15 +174,24 @@ Verbs are `set`, `delete`, `edit` (a subtree), `up`/`top`, `show`, `compare`,
 the VLAN table when it changes, so VLANs are re-created afterwards rather than
 compared against a table that is about to vanish), then VLAN creates,
 membership, PVIDs, VLAN deletes, port settings, mirroring. Deletes come after
-PVIDs so a port can leave a VLAN in the same commit that removes the VLAN.
+PVIDs because the firmware refuses to remove a VLAN that still carries a PVID,
+and because a port can leave a VLAN in the same commit that removes it.
 
-Two limits are stated by the tool instead of being worked around:
+Three rules follow from the firmware rather than from taste:
 
-- `set vlan <vid> name <name>` is refused: `AddVLAN` on this firmware has no
-  name field and the page generates one. Names are a 5.4 feature.
-- over NSDP, `set vlan mode` and `set interface ... speed|flow` report
-  `ErrUnsupported` and name `--transport web`. The mode TLV has no verified
-  write, and nothing in the protocol forces a port's speed.
+- naming a VLAN on a port-based switch stages the move to 802.1Q, because there
+  is no other way to have a VLAN here. `compare` prints the mode line and the
+  port-based groups the move erases; `commit` then wants `yes`;
+- `set pvid <port> <vid>` also stages the port as an untagged member of that
+  VLAN. The firmware rejects a PVID otherwise (`Port 7 is not a member of
+  VLAN 80!`), and an access VLAN implies membership on other switches too;
+- `set vlan <vid> name <name>` is refused: the page generates names itself.
+  Names are a 5.4 feature.
+
+One limit is stated by the tool instead of being worked around: over NSDP,
+`set vlan mode` and `set interface ... speed|flow` report `ErrUnsupported` and
+name `--transport web`. The mode TLV has no verified write, and nothing in the
+protocol forces a port's speed.
 
 `save` prints that there is nothing to save. Unlike ProSAFE 5.4, where
 `commit` is the running config and `save` writes flash, the Plus firmware
@@ -196,3 +224,11 @@ minutes apart, so either the idle timeout is longer than the documented five
 minutes or the attempts themselves keep the table from draining. A power cycle
 is the reliable reset. Treat the session table as a resource to be released:
 log out, and run one capture at a time.
+
+The CLI tries to make that visible rather than mysterious: a login answered
+with `Maximum sessions reached` prints what the state means and that writes are
+being discarded while it lasts; a write that never appears names the same cause
+in its error; and the shell cancels on Ctrl-C and still posts the logout, so
+interrupting it does not cost a slot. `netgear-cli plus login` is also the only
+command that keeps a session open, so a leak from it is now bounded by the
+idle timeout.

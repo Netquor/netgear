@@ -74,6 +74,38 @@ func (e *ErrUnsupported) Error() string {
 	return msg
 }
 
+// PortBasedReporter is the optional capability behind port-based VLAN groups.
+// The web UI has a page for them and NSDP carries them in TypePortVLAN, but a
+// transport that cannot read them must not stop a session from starting.
+type PortBasedReporter interface {
+	PortBasedGroups(context.Context) ([][]string, error)
+}
+
+// PortBasedGroups returns the groups a switch in port-based mode has, and
+// whether the transport could read them at all.
+func PortBasedGroups(ctx context.Context, b Backend) ([][]string, bool, error) {
+	r, ok := b.(PortBasedReporter)
+	if !ok {
+		return nil, false, nil
+	}
+	groups, err := r.PortBasedGroups(ctx)
+	return groups, true, err
+}
+
+// sessionHint explains the switch's session table failure. The firmware keeps
+// a few manager slots and only its own idle timeout frees one, so a client that
+// dies without logging out leaves a slot behind and every later login is
+// answered with this page instead of a session cookie. It is also the cause of
+// writes that are accepted and then quietly discarded, which is why the hint
+// matters more than the login failure itself.
+func sessionHint(err error) error {
+	if !strings.Contains(strings.ToLower(err.Error()), "maximum sessions") {
+		return err
+	}
+	return fmt.Errorf("%w\n\nthe switch's session table is full: a capture or another manager did not log out.\n"+
+		"writes are discarded while it is full. wait for the idle timeout, or reboot the switch to clear it.", err)
+}
+
 // Options configures a connection to one switch.
 type Options struct {
 	// Host is the switch's address. For the web transport it may carry a
@@ -137,7 +169,7 @@ func openWeb(ctx context.Context, o Options) (Backend, error) {
 		return nil, err
 	}
 	if err := sess.Login(ctx); err != nil {
-		return nil, err
+		return nil, sessionHint(err)
 	}
 	d := New(sess)
 	d.Logf = o.Logf
@@ -457,6 +489,27 @@ func (b *nsdpBackend) CreateVLAN(ctx context.Context, id int, tagged, untagged [
 
 func (b *nsdpBackend) DeleteVLAN(ctx context.Context, id int) error {
 	return b.client.DeleteVLAN(ctx, id)
+}
+
+// PortBasedGroups lists the port-based groups over NSDP. TypePortVLAN carries
+// them as a group id plus a member mask, and the client's VLANs read already
+// returns that shape in port-based mode.
+func (b *nsdpBackend) PortBasedGroups(ctx context.Context) ([][]string, error) {
+	raw, err := b.client.VLANs(ctx)
+	if err != nil {
+		return nil, err
+	}
+	out := make([][]string, 0, len(raw))
+	for _, v := range raw {
+		var ports []string
+		for _, p := range v.Untagged {
+			ports = append(ports, nsdp.PortName(p))
+		}
+		if len(ports) > 0 {
+			out = append(out, ports)
+		}
+	}
+	return out, nil
 }
 
 func (b *nsdpBackend) ChangePassword(ctx context.Context, old, new string) error {

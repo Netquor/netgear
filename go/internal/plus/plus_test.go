@@ -865,3 +865,57 @@ func TestRebootToleratesDrop(t *testing.T) {
 		t.Errorf("reboots = %d", n)
 	}
 }
+
+// The port-based page carries one digit per port in hiddenMem. Group numbers
+// come from the digit, so a group split in the middle of the panel keeps the
+// ports in panel order within each group.
+func TestParsePortBasedGroups(t *testing.T) {
+	page := `<html><body><form method="post" action="portBasedAdvanced.cgi">
+<input type="hidden" name="hiddenMem" id="hiddenMem" value="11221122">
+<input type="hidden" name='hash' id='hash' value='9'>
+</form></body></html>`
+	groups := ParsePortBasedGroups(page)
+	if len(groups) != 2 {
+		t.Fatalf("groups = %v", groups)
+	}
+	if got := strings.Join(groups[0], ","); got != "g1,g2,g5,g6" {
+		t.Errorf("group 1 = %s", got)
+	}
+	if got := strings.Join(groups[1], ","); got != "g3,g4,g7,g8" {
+		t.Errorf("group 2 = %s", got)
+	}
+}
+
+func TestParsePortBasedGroupsIgnoresUngrouped(t *testing.T) {
+	page := `<input type="hidden" name="hiddenMem" value="00110000">`
+	groups := ParsePortBasedGroups(page)
+	if len(groups) != 1 || strings.Join(groups[0], ",") != "g3,g4" {
+		t.Fatalf("groups = %v", groups)
+	}
+	if got := ParsePortBasedGroups(`<input type="hidden" name="hiddenMem" value="">`); got != nil {
+		t.Fatalf("empty page = %v, want nil", got)
+	}
+}
+
+// hiddenFields exists because the firmware ignores an Add post without the
+// page's empty hiddVlan input, and the browser submits the whole form. Only
+// hidden inputs are copied; visible fields belong to the caller.
+func TestHiddenFields(t *testing.T) {
+	body := `<form action="8021qCf.cgi">
+<input class="radioStyle" type='radio' value='Enable' name='status' checked/>
+<input type="text" name="ADD_VLANID" value="">
+<input type="hidden" name="hiddVlan" value="">
+<input type="hidden" name="vlanNum" value="1">
+<input type='hidden' name='hash' id='hash' value='3505'>
+</form>`
+	got := hiddenFields(body)
+	if got.Get("hiddVlan") != "" {
+		t.Errorf("hiddVlan missing or not empty: %v", got)
+	}
+	if got.Get("vlanNum") != "1" || got.Get("hash") != "3505" {
+		t.Errorf("hidden fields = %v", got)
+	}
+	if got.Has("ADD_VLANID") || got.Has("status") {
+		t.Errorf("visible fields were copied: %v", got)
+	}
+}

@@ -115,16 +115,19 @@ func Diff(running, candidate *Config) *Plan {
 			Ports: running.Ports,
 			names: running.names,
 		}
-		p.Warnings = append(p.Warnings,
-			"changing the VLAN mode erases the current VLAN table on this firmware")
+		p.Warnings = append(p.Warnings, modeWarning(running))
 	}
 
 	// VLANs that exist on the device but not in the candidate are removals.
+	// They are applied after the PVIDs so a port can leave a VLAN in the same
+	// commit that removes it; the firmware refuses to delete a VLAN that still
+	// carries a PVID.
+	var deletes []Change
 	for _, id := range sortedKeys(base.VLANs) {
 		if _, ok := candidate.VLANs[id]; ok {
 			continue
 		}
-		p.Changes = append(p.Changes, Change{
+		deletes = append(deletes, Change{
 			Kind:  KindVLANDelete,
 			VLAN:  id,
 			Label: fmt.Sprintf("delete vlan %d", id),
@@ -217,6 +220,8 @@ func Diff(running, candidate *Config) *Plan {
 		})
 	}
 
+	p.Changes = append(p.Changes, deletes...)
+
 	// Port settings, grouped by the pair of values so g1,g2 cost one post.
 	type portKey struct{ speed, flow string }
 	groups := map[portKey][]string{}
@@ -275,6 +280,28 @@ func Diff(running, candidate *Config) *Plan {
 		}
 	}
 	return p
+}
+
+// modeWarning says what a mode change destroys, in the terms the switch
+// reports. Both directions erase: enabling 802.1Q drops the port-based groups,
+// and turning it off drops the VLAN table.
+func modeWarning(c *Config) string {
+	if c.Mode == ModePortBased {
+		switch {
+		case !c.GroupsKnown:
+			return "changing the VLAN mode erases the port-based configuration, which this transport cannot read; the groups may be lost"
+		case len(c.Groups) == 0:
+			return "changing the VLAN mode erases the port-based configuration (no groups are configured)"
+		default:
+			parts := make([]string, 0, len(c.Groups))
+			for _, g := range c.Groups {
+				parts = append(parts, CompressPorts(g))
+			}
+			return fmt.Sprintf("changing the VLAN mode erases the %d port-based group%s: %s",
+				len(c.Groups), plural(len(c.Groups)), strings.Join(parts, " | "))
+		}
+	}
+	return fmt.Sprintf("changing the VLAN mode erases the %d 802.1Q VLAN%s", len(c.VLANs), plural(len(c.VLANs)))
 }
 
 func memberNote(port string, from, to plus.MemberState) string {

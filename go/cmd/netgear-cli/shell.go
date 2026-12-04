@@ -16,6 +16,7 @@ import (
 	"fmt"
 	"io"
 	"os"
+	"os/signal"
 	"strconv"
 	"strings"
 	"text/tabwriter"
@@ -116,6 +117,12 @@ func parseLoginArgs(args []string) (loginArgs, error) {
 }
 
 func runPlusLogin(ctx context.Context, args []string, stdout, stderr io.Writer) int {
+	// Ctrl-C cancels instead of killing the process, so the deferred Logout
+	// below still runs. The switch has a small session table and a slot only
+	// frees on logout, an idle timeout or a reboot.
+	ctx, stop := signal.NotifyContext(ctx, os.Interrupt)
+	defer stop()
+
 	a, err := parseLoginArgs(args)
 	if err != nil {
 		return fail(stderr, "plus login", err)
@@ -208,6 +215,7 @@ type shell struct {
 	candidate   *conf.Config
 	stack       []level
 	in          *bufio.Reader
+	lines       chan lineResult
 	out         io.Writer
 	errOut      io.Writer
 	name        string
@@ -220,6 +228,9 @@ func (s *shell) banner(info *plus.Info) {
 		info.Model, info.Firmware, s.running.Summary(), s.b.Kind())
 	fmt.Fprintf(s.out, "connected to %s as %s\n", s.host, s.name)
 	fmt.Fprintf(s.out, "type help for commands; compare shows what changed, commit applies it\n")
+	if s.running.Mode == conf.ModePortBased && len(s.running.Groups) > 0 {
+		fmt.Fprintf(s.out, "note: this switch is in port-based mode; `set vlan` or `set pvid` moves it to 8021q and erases those groups\n")
+	}
 }
 
 func (s *shell) prompt() string {
@@ -237,20 +248,47 @@ func (s *shell) prompt() string {
 	return s.name + "(" + label + ")# "
 }
 
+// loop reads commands until the session ends. The read runs in its own
+// goroutine so an interrupt ends the session instead of waiting for a newline:
+// the switch has a small session table, and a shell that is killed without
+// logging out costs a slot that only a reboot or the idle timeout clears.
 func (s *shell) loop() {
+	lines := make(chan lineResult, 16)
+	s.lines = lines
+	go func() {
+		defer close(lines)
+		for {
+			line, err := s.in.ReadString('\n')
+			lines <- lineResult{line: line, err: err}
+			if err != nil {
+				return
+			}
+		}
+	}()
 	for !s.quit {
 		fmt.Fprint(s.out, s.prompt())
-		line, err := s.in.ReadString('\n')
-		if line == "" && err != nil {
+		select {
+		case <-s.ctx.Done():
 			fmt.Fprintln(s.out)
+			fmt.Fprintln(s.out, "session interrupted; logged out")
 			return
-		}
-		s.execute(strings.TrimSpace(line))
-		if err != nil {
-			fmt.Fprintln(s.out)
-			return
+		case r, ok := <-lines:
+			if !ok {
+				fmt.Fprintln(s.out)
+				return
+			}
+			s.execute(strings.TrimSpace(r.line))
+			if r.err != nil {
+				fmt.Fprintln(s.out)
+				return
+			}
 		}
 	}
+}
+
+type lineResult struct {
+	line string
+	err  error
 }
 
 func (s *shell) errorf(format string, args ...any) {
@@ -268,6 +306,11 @@ func (s *shell) execute(line string) {
 	switch verb {
 	case "help", "?":
 		s.help()
+	case "clear", "cls":
+		// Only worth a sequence on a terminal; a piped log should stay readable.
+		if s.interactive {
+			fmt.Fprint(s.out, "\x1b[H\x1b[2J")
+		}
 	case "quit":
 		s.quit = true
 	case "exit":
@@ -625,9 +668,6 @@ func (s *shell) cmdShow(rest []string) {
 		for _, line := range s.candidate.SetLines() {
 			fmt.Fprintln(s.out, line)
 		}
-		if s.candidate.Mode == conf.ModePortBased {
-			fmt.Fprintln(s.out, "# port-based groups are not read by this tool; compare cannot see them")
-		}
 	case "running", "device":
 		running, err := conf.Read(s.ctx, s.b)
 		if err != nil {
@@ -703,6 +743,24 @@ func (s *shell) showPorts() {
 }
 
 func (s *shell) showVLANs() {
+	if s.candidate.Mode == conf.ModePortBased {
+		if !s.candidate.GroupsKnown {
+			fmt.Fprintln(s.out, "port-based mode; this transport cannot list the groups")
+			return
+		}
+		if len(s.candidate.Groups) == 0 {
+			fmt.Fprintln(s.out, "port-based mode; no groups configured")
+			return
+		}
+		tw := tabwriter.NewWriter(s.out, 0, 4, 2, ' ', 0)
+		fmt.Fprintln(tw, "GROUP\tPORTS")
+		for i, g := range s.candidate.Groups {
+			fmt.Fprintf(tw, "%d\t%s\n", i+1, conf.CompressPorts(g))
+		}
+		tw.Flush()
+		fmt.Fprintln(s.out, "port-based mode; these groups are erased if the switch moves to 802.1q")
+		return
+	}
 	ids := make([]int, 0, len(s.candidate.VLANs))
 	for id := range s.candidate.VLANs {
 		ids = append(ids, id)
@@ -751,7 +809,7 @@ func (s *shell) showPVIDs() {
 func (s *shell) plan() *conf.Plan { return conf.Diff(s.running, s.candidate) }
 
 func (s *shell) printPlan(p *conf.Plan) {
-	order := []conf.Kind{conf.KindMode, conf.KindVLANAdd, conf.KindVLANMembers, conf.KindVLANDelete, conf.KindPVID, conf.KindPort, conf.KindMirror}
+	order := []conf.Kind{conf.KindMode, conf.KindVLANAdd, conf.KindVLANMembers, conf.KindPVID, conf.KindVLANDelete, conf.KindPort, conf.KindMirror}
 	for _, kind := range order {
 		for _, c := range p.Changes {
 			if c.Kind == kind {
@@ -775,6 +833,10 @@ func (s *shell) cmdCompare() {
 }
 
 func (s *shell) cmdCommit(args []string) {
+	if err := s.candidate.Validate(); err != nil {
+		s.errorf("%v", err)
+		return
+	}
 	p := s.plan()
 	if p.Empty() {
 		fmt.Fprintln(s.out, "no changes to commit")
@@ -796,7 +858,21 @@ func (s *shell) cmdCommit(args []string) {
 	})
 	if err != nil {
 		fmt.Fprintf(s.errOut, "error after %d of %d changes: %v\n", applied, len(p.Changes), err)
-		fmt.Fprintln(s.errOut, "the writes already made are in place; run show running to see the switch as it is now")
+		// Re-read rather than telling the user to: the candidate stays as it is,
+		// so the next compare is against the switch as it now is and a retry
+		// does not re-post the writes that already landed.
+		if running, rerr := conf.Read(s.ctx, s.b); rerr == nil {
+			s.running = running
+			if rest := conf.Diff(running, s.candidate); rest.Empty() {
+				s.candidate = running.Clone()
+				fmt.Fprintln(s.errOut, "the switch matches the candidate now; nothing is staged")
+				return
+			} else {
+				fmt.Fprintf(s.errOut, "%d change%s still staged; compare shows them\n", len(rest.Changes), plural(len(rest.Changes)))
+			}
+		} else {
+			fmt.Fprintln(s.errOut, "the read-back failed too; run show running once the switch answers")
+		}
 		return
 	}
 	running, rerr := conf.Read(s.ctx, s.b)
@@ -830,8 +906,20 @@ func (s *shell) confirm(question string, strict bool, args []string) bool {
 		prompt = " type `yes` to continue: "
 	}
 	fmt.Fprint(s.out, question+prompt)
-	line, err := s.in.ReadString('\n')
-	if err != nil && line == "" {
+	var line string
+	if s.lines != nil {
+		select {
+		case <-s.ctx.Done():
+			return false
+		case r, ok := <-s.lines:
+			if !ok {
+				return false
+			}
+			line = r.line
+		}
+	} else if l, err := s.in.ReadString('\n'); err == nil || l != "" {
+		line = l
+	} else {
 		return false
 	}
 	answer := strings.ToLower(strings.TrimSpace(line))
@@ -1096,8 +1184,13 @@ func (s *shell) help() {
   load <file>              replay set commands into the candidate
   run <command>            info, stats, password <new>, reboot, logout
   save                     explains why there is nothing to save
+  clear | cls              clear the screen
   exit | quit
 
 ports take g1, g1-g4 and g1,g3-g5.
+
+naming a VLAN or a PVID on a port-based switch stages the move to 802.1q:
+this firmware has no other way to have VLANs. compare shows the mode line and
+what it erases, and commit then asks for the word yes before applying it.
 `)
 }

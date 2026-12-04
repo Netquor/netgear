@@ -47,6 +47,14 @@ type Config struct {
 	PVIDs  map[string]int
 	Ports  map[string]Port
 	Mirror Mirror
+	// Groups are the port-based VLAN groups, in group order. They exist only
+	// in port-based mode and this tool does not edit them: the tree it edits is
+	// the 802.1Q one, and switching modes erases these.
+	Groups [][]string
+	// GroupsKnown reports whether the transport could read Groups. It is false
+	// on a transport with no way to ask, which changes the warning text rather
+	// than failing the read.
+	GroupsKnown bool
 
 	names []string
 }
@@ -88,6 +96,14 @@ func Read(ctx context.Context, b plus.Backend) (*Config, error) {
 		c.Mode = Mode8021Q
 	} else {
 		c.Mode = ModePortBased
+		// The groups are what a mode change destroys, so read them while that
+		// is still possible. A transport that cannot report them is not fatal;
+		// it only makes the warning less specific.
+		groups, known, gerr := plus.PortBasedGroups(ctx, b)
+		if gerr != nil {
+			return nil, gerr
+		}
+		c.Groups, c.GroupsKnown = groups, known
 	}
 
 	ports, err := b.Ports(ctx)
@@ -174,6 +190,11 @@ func (c *Config) Clone() *Config {
 		Ports:  make(map[string]Port, len(c.Ports)),
 		Mirror: Mirror{Enabled: c.Mirror.Enabled, Destination: c.Mirror.Destination, Sources: append([]string(nil), c.Mirror.Sources...)},
 		names:  append([]string(nil), c.names...),
+
+		GroupsKnown: c.GroupsKnown,
+	}
+	for _, g := range c.Groups {
+		out.Groups = append(out.Groups, append([]string(nil), g...))
 	}
 	for id, members := range c.VLANs {
 		m := make(map[string]plus.MemberState, len(members))
@@ -232,6 +253,15 @@ func (c *Config) SetMembership(id int, state plus.MemberState, ports []string) e
 		members = map[string]plus.MemberState{}
 		c.VLANs[id] = members
 	}
+	// Naming a member is the act that turns 802.1Q on, the same way creating a
+	// VLAN does on a switch that has no separate VLAN mode. Port-based and
+	// 802.1Q are mutually exclusive here, so this also stages the mode change;
+	// compare shows it at the top and commit asks before anything is erased.
+	// A removal cannot need 802.1Q, and staging a mode change for one would
+	// erase the configuration for a no-op.
+	if state != plus.MemberNone && c.Mode == ModePortBased {
+		c.Mode = Mode8021Q
+	}
 	for _, p := range ports {
 		if state == plus.MemberNone {
 			delete(members, p)
@@ -266,6 +296,26 @@ func (c *Config) SetPVID(port string, vid int) error {
 	}
 	if vid < 1 || vid > 4094 {
 		return fmt.Errorf("VLAN id %d outside 1..4094", vid)
+	}
+	// A PVID is an 802.1Q concept and the form only exists in that mode. Going
+	// back to VLAN 1 is never a reason to switch modes, since that is the
+	// default everywhere.
+	if vid != 1 {
+		if c.Mode == ModePortBased {
+			c.Mode = Mode8021Q
+		}
+		// The firmware refuses a PVID whose VLAN the port is not a member of
+		// ("Port 7 is not a member of VLAN 80!"). Naming an access VLAN is the
+		// act of joining it, so this stages the untagged membership rather than
+		// making the caller write two commands in the right order.
+		members := c.VLANs[vid]
+		if members == nil {
+			members = map[string]plus.MemberState{}
+			c.VLANs[vid] = members
+		}
+		if members[port] == "" {
+			members[port] = plus.MemberUntagged
+		}
 	}
 	c.PVIDs[port] = vid
 	return nil
@@ -337,6 +387,22 @@ func (c *Config) UnsetMirror() {
 // switch of the same model rather than a dump of every port.
 func (c *Config) SetLines() []string {
 	out := []string{"set vlan mode " + c.Mode}
+	if c.Mode == ModePortBased {
+		// These are what a mode change destroys, and they are not part of the
+		// editable tree, so they are comments rather than set lines.
+		switch {
+		case !c.GroupsKnown:
+			out = append(out, "# port-based groups: not readable over this transport")
+		case len(c.Groups) == 0:
+			out = append(out, "# port-based groups: none configured")
+		default:
+			parts := make([]string, 0, len(c.Groups))
+			for _, g := range c.Groups {
+				parts = append(parts, CompressPorts(g))
+			}
+			out = append(out, "# port-based groups: "+strings.Join(parts, " | "))
+		}
+	}
 	for _, id := range sortedKeys(c.VLANs) {
 		members := c.VLANs[id]
 		var tagged, untagged []string
@@ -380,6 +446,35 @@ func (c *Config) SetLines() []string {
 	return out
 }
 
+// Validate reports a candidate the switch cannot hold. The one such state is a
+// port-based switch with 802.1Q VLANs in the tree, which the firmware has no
+// way to represent.
+func (c *Config) Validate() error {
+	if c.Mode == ModePortBased && len(c.VLANs) > 0 {
+		ids := sortedKeys(c.VLANs)
+		return fmt.Errorf("port-based mode has no 802.1Q VLANs: delete vlan %d, or set vlan mode 8021q to keep %d VLAN%s",
+			ids[0], len(ids), plural(len(ids)))
+	}
+	// The firmware rejects a PVID for a VLAN the port is not a member of, and
+	// deleting a VLAN that still carries a PVID leaves a port pointing at a
+	// table entry that is not there. Both are caught here, before any write.
+	for _, port := range c.names {
+		vid := c.PVIDs[port]
+		if vid <= 1 {
+			continue
+		}
+		members, ok := c.VLANs[vid]
+		if !ok {
+			return fmt.Errorf("pvid %s %d but VLAN %d is not configured: set pvid %s 1, or set vlan %d untagged %s",
+				port, vid, vid, port, vid, port)
+		}
+		if members[port] == "" {
+			return fmt.Errorf("pvid %s %d needs %s in VLAN %d: set vlan %d untagged %s", port, vid, port, vid, vid, port)
+		}
+	}
+	return nil
+}
+
 // SpeedWord turns the label a page renders ("100M Full") into the word a
 // command takes ("100m-full"), so a value read from a switch can be typed back
 // into one.
@@ -389,14 +484,21 @@ func SpeedWord(label string) string {
 
 // Summary is the one-line description shown when a session opens.
 func (c *Config) Summary() string {
-	var vlanWord string
 	switch c.Mode {
 	case Mode8021Q:
-		vlanWord = fmt.Sprintf("%d VLANs", len(c.VLANs))
-	default:
-		vlanWord = "port-based VLANs"
+		return fmt.Sprintf("%d ports · %d VLAN%s", len(c.names), len(c.VLANs), plural(len(c.VLANs)))
 	}
-	return fmt.Sprintf("%d ports · %s", len(c.names), vlanWord)
+	if c.GroupsKnown {
+		return fmt.Sprintf("%d ports · %d port-based group%s", len(c.names), len(c.Groups), plural(len(c.Groups)))
+	}
+	return fmt.Sprintf("%d ports · port-based VLANs", len(c.names))
+}
+
+func plural(n int) string {
+	if n == 1 {
+		return ""
+	}
+	return "s"
 }
 
 // --- port helpers --------------------------------------------------------

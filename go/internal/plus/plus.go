@@ -46,6 +46,7 @@ const (
 	PagePVID       = "/portPVID.htm"
 	PageVLANMode   = "/8021qCf.htm"
 	PageMembership = "/8021qMembe.htm"
+	PagePortBased  = "/portBasedAdvanced.htm"
 	PageStats      = "/port_statistics.htm"
 	PageCable      = "/cableTester.htm"
 	PageMirror     = "/mirror.htm"
@@ -148,7 +149,8 @@ func (d *Driver) await(ctx context.Context, what string, check func() (bool, err
 			return nil
 		}
 		if time.Now().After(deadline) {
-			return fmt.Errorf("plus: %s did not change: the switch accepted the form but kept the old value, which is what it does when another manager is applying a change at the same time (log out other sessions, or wait for them to idle out)", what)
+			return fmt.Errorf("plus: %s did not change after %s: the switch took the form but kept the old value. This firmware discards a write when another manager session is active, and it discards them all when its session table is full; log out other managers, or reboot the switch to clear the table, then retry",
+				what, timeout)
 		}
 		select {
 		case <-ctx.Done():
@@ -708,6 +710,48 @@ func ParseVLANs(body string) []VLAN {
 	return out
 }
 
+// PortBasedGroups reads the port-based VLAN groups.
+//
+// This is what a mode change destroys, so the shell names it before flipping
+// the switch to 802.1Q. The page carries one digit per port in hiddenMem: the
+// group number, with 0 meaning "no group".
+func (d *Driver) PortBasedGroups(ctx context.Context) ([][]string, error) {
+	page, err := d.Session.Get(ctx, PagePortBased)
+	if err != nil {
+		return nil, err
+	}
+	if err := result(PagePortBased, page.Body); err != nil {
+		return nil, err
+	}
+	return ParsePortBasedGroups(page.Body), nil
+}
+
+// ParsePortBasedGroups splits hiddenMem into groups, in group-number order.
+func ParsePortBasedGroups(body string) [][]string {
+	mem := strings.TrimSpace(hiddenValue(body, "hiddenMem"))
+	if mem == "" {
+		return nil
+	}
+	byGroup := map[byte][]string{}
+	for i := 0; i < len(mem); i++ {
+		digit := mem[i]
+		if digit < '1' || digit > '9' {
+			continue
+		}
+		byGroup[digit] = append(byGroup[digit], PortName(i+1))
+	}
+	keys := make([]byte, 0, len(byGroup))
+	for k := range byGroup {
+		keys = append(keys, k)
+	}
+	sort.Slice(keys, func(i, j int) bool { return keys[i] < keys[j] })
+	out := make([][]string, 0, len(keys))
+	for _, k := range keys {
+		out = append(out, byGroup[k])
+	}
+	return out
+}
+
 // AddVLAN creates one 802.1Q VLAN. The switch must already be in Advanced
 // 802.1Q mode.
 func (d *Driver) AddVLAN(ctx context.Context, id int) error {
@@ -721,19 +765,10 @@ func (d *Driver) AddVLAN(ctx context.Context, id int) error {
 	if !on {
 		return ErrVLANModeDisabled
 	}
-	page, err := d.Session.Get(ctx, PageVLANMode)
-	if err != nil {
-		return err
-	}
 	values := url.Values{
 		"status":     {"Enable"},
 		"ADD_VLANID": {strconv.Itoa(id)},
 		"ACTION":     {"Add"},
-	}
-	for _, name := range []string{"vlanNum", "MANAGEMENT_VLAN_ID"} {
-		if v := hiddenValue(page.Body, name); v != "" {
-			values.Set(name, v)
-		}
 	}
 	if _, err := d.write(ctx, PageVLANMode, cgiVLANMode, values); err != nil {
 		return err
@@ -787,11 +822,6 @@ func (d *Driver) DeleteVLAN(ctx context.Context, id int) error {
 		"status": {"Enable"},
 		checkbox: {strconv.Itoa(id)},
 		"ACTION": {"Delete"},
-	}
-	for _, name := range []string{"vlanNum", "MANAGEMENT_VLAN_ID"} {
-		if v := hiddenValue(page.Body, name); v != "" {
-			values.Set(name, v)
-		}
 	}
 	if _, err := d.write(ctx, PageVLANMode, cgiVLANMode, values); err != nil {
 		return err
@@ -1275,20 +1305,30 @@ func (d *Driver) Logout(ctx context.Context) error {
 
 // write fetches a page for its hash and posts the form, then turns a rendered
 // err_msg into an error. It returns the response page.
+//
+// Every hidden input on the page is copied into the post, because this firmware
+// checks for them: `ADD_VLANID` alone is ignored, but the same post with the
+// page's empty `hiddVlan` field creates the VLAN. A browser submits the whole
+// form, so the driver does the same and lets the caller's values win.
 func (d *Driver) write(ctx context.Context, page, cgi string, values url.Values) (*webui.Page, error) {
 	pageObj, err := d.Session.Get(ctx, page)
 	if err != nil {
 		return nil, err
 	}
-	hash := hiddenValue(pageObj.Body, "hash")
-	if hash == "" {
+	form := hiddenFields(pageObj.Body)
+	if form.Get("hash") == "" {
 		return nil, ErrSessionExpired
 	}
-	values.Set("hash", hash)
-	if d.Logf != nil {
-		d.Logf("plus: POST %s %s", cgi, values.Encode())
+	for k, vals := range values {
+		form.Del(k)
+		for _, v := range vals {
+			form.Add(k, v)
+		}
 	}
-	resp, err := d.Session.Submit(ctx, cgi, values)
+	if d.Logf != nil {
+		d.Logf("plus: POST %s %s", cgi, form.Encode())
+	}
+	resp, err := d.Session.Submit(ctx, cgi, form)
 	if err != nil {
 		return nil, err
 	}
@@ -1296,6 +1336,28 @@ func (d *Driver) write(ctx context.Context, page, cgi string, values url.Values)
 		return nil, err
 	}
 	return resp, nil
+}
+
+// hiddenFields collects the hidden inputs of a page in submission order. A
+// later input of the same name wins, which matches what a form does.
+func hiddenFields(body string) url.Values {
+	out := url.Values{}
+	for _, t := range htmlx.Tokens(body) {
+		if t.Kind != htmlx.StartTag || t.Name != "input" {
+			continue
+		}
+		kind, _ := t.Attr("type")
+		if !strings.EqualFold(kind, "hidden") {
+			continue
+		}
+		name, _ := t.Attr("name")
+		if name == "" {
+			continue
+		}
+		value, _ := t.Attr("value")
+		out.Set(name, htmlx.Clean(value))
+	}
+	return out
 }
 
 // hiddenValue returns the value of the first named hidden input.
